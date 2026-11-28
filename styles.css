@@ -608,3 +608,48 @@ html.menu-open { overflow: hidden; }
 .work[data-pillar-section="automation"] { --accent: var(--teal); }
 .work[data-pillar-section="ads"] { --accent: var(--amber); }
 .work[data-pillar-section="web"] { --accent: var(--lilac); }
+
+/* Skills: compact grouped rows */
+.skills { padding: clamp(48px, 8vh, 88px) var(--gutter); }
+.skills__wrap { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+.skills__side h2 { font-size: clamp(32px, 4vw, 56px); font-weight: 650; letter-spacing: -0.035em; line-height: 0.95; margin-bottom: 14px; }
+.skills__side > p { color: var(--bone-dim); font-size: 15.5px; max-width: 34ch; }
+.skills .creds { grid-template-columns: 1fr; gap: 18px; margin-top: 28px; padding-top: 22px; }
+.skills .creds h3 { font-size: 15px; margin-bottom: 6px; }
+.skills .creds p { font-size: 14px; margin-bottom: 3px; }
+.groups { display: grid; }
+.group { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--bone-faint); }
+.group:last-child { border-bottom: 1px solid var(--bone-faint); }
+.group h3 { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; padding-top: 5px; color: var(--bone); }
+.group h3 i { width: 8px; height: 8px; border-radius: 50%; background: var(--g, var(--bone-dim)); box-shadow: 0 0 10px var(--g, transparent); flex: none; }
+.group ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.group li { font-family: var(--display); font-weight: 500; font-size: 13.5px; letter-spacing: -0.01em; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--bone-faint); color: var(--bone-dim); transition: color 0.35s var(--ease), border-color 0.35s var(--ease), transform 0.35s var(--ease); }
+.group:hover li { color: var(--bone); }
+.group li:hover { color: var(--g, var(--bone)); border-color: color-mix(in srgb, var(--g, var(--bone)) 70%, transparent); transform: translateY(-2px); }
+.group[data-group="automation"] { --g: var(--teal); }
+.group[data-group="agents"] { --g: var(--mint); }
+.group[data-group="ads"] { --g: var(--amber); }
+.group[data-group="web"] { --g: var(--lilac); }
+.group[data-group="dash"] { --g: var(--coral); }
+@media (max-width: 1024px) { .skills__wrap { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .group { grid-template-columns: 1fr; gap: 8px; } .group li { font-size: 12.5px; padding: 5px 9px; } }
+
+/* Polish: each chapter carries a faint glow of its colour */
+.work, .agents, .gallery, .more, .skills, .proof, .about { position: relative; }
+.work::before, .agents::before, .gallery::before, .more::before, .skills::before, .proof::before {
+  content: ""; position: absolute; z-index: -1; right: -10vw; top: -10vh; width: 50vw; height: 60vh; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
+  filter: blur(30px);
+}
+.more::before, .skills::before, .proof::before { --accent: var(--bone); opacity: 0.35; }
+.proof__list strong { background: linear-gradient(180deg, var(--bone) 55%, color-mix(in srgb, var(--bone) 55%, var(--accent)) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.about__photo { box-shadow: 0 0 0 1px var(--bone-faint), 0 0 60px color-mix(in srgb, var(--accent) 18%, transparent); transition: box-shadow 1.2s var(--ease); }
+.more__list h3 { display: flex; align-items: center; gap: 9px; }
+.more__list h3::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--bone-dim); flex: none; transition: background 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+.more__list li:hover h3::before { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.more__list li { transition: transform 0.5s var(--ease); }
+.more__list li:hover { transform: translateY(-3px); }
+.grid .card { box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
+.grid .card:hover { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+.shot .device--desktop:hover { transform: translateY(-6px); }
+@media (min-width: 761px) and (max-width: 1024px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid .card:nth-child(3):last-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .grid .card:nth-child(3):last-child .card__media { aspect-ratio: auto; } }
