@@ -112,7 +112,7 @@
       const el = words[idx], key = el.dataset.pillar;
       gsap.fromTo(el, { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "power4.out" });
       wrap.style.color = ACCENT[key];
-      html.style.setProperty("--accent", ACCENT[key]);
+      setAccent(ACCENT[key]);
       if (glow) glow.style.background = `radial-gradient(circle, color-mix(in srgb, ${ACCENT[key]} 28%, transparent) 0%, transparent 62%)`;
       if (window.Globe) window.Globe.setAccent(ACCENT[key]);
     };
@@ -227,12 +227,18 @@
   }
 
   /* ---------- pillar accent follows the chapter in view ---------- */
+  /* Accent colour goes on the few elements that read it, never on <html>: a root change restyles the whole page and drops frames. */
+  let accentEls = null;
+  function setAccent(color) {
+    if (!accentEls) accentEls = Array.from(document.querySelectorAll(".hero, .topbar, .progress, .cursor, .menu"));
+    accentEls.forEach((el) => el.style.setProperty("--accent", color));
+  }
   function initPillarAccent() {
     gsap.utils.toArray("[data-pillar-section]").forEach((sec) => {
       ScrollTrigger.create({
         trigger: sec, start: "top 60%", end: "bottom 60%",
-        onEnter: () => html.style.setProperty("--accent", ACCENT[sec.dataset.pillarSection]),
-        onEnterBack: () => html.style.setProperty("--accent", ACCENT[sec.dataset.pillarSection]),
+        onEnter: () => setAccent(ACCENT[sec.dataset.pillarSection]),
+        onEnterBack: () => setAccent(ACCENT[sec.dataset.pillarSection]),
       });
     });
   }
@@ -517,12 +523,35 @@
 
   /* ---------- HQ video: play only while on screen ---------- */
   function initHqVideo() {
-    const v = document.querySelector("[data-hq-video]");
-    if (!v) return;
-    const io = new IntersectionObserver((e) => { e.forEach((x) => { if (x.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); } }); }, { threshold: 0.25 });
-    io.observe(v);
+    const vids = Array.from(document.querySelectorAll("[data-hq-video]"));
+    if (!vids.length) return;
+    const seen = new Map();
+    const sync = () => vids.forEach((v) => { if (!v.hidden && seen.get(v)) v.play().catch(() => {}); else v.pause(); });
+    const io = new IntersectionObserver((e) => { e.forEach((x) => seen.set(x.target, x.isIntersecting)); sync(); }, { threshold: 0.25 });
+    vids.forEach((v) => io.observe(v));
+    const tabs = Array.from(document.querySelectorAll("[data-hq-tab]"));
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      const key = tab.dataset.hqTab;
+      tabs.forEach((t) => { const on = t === tab; t.classList.toggle("is-active", on); t.setAttribute("aria-selected", String(on)); });
+      document.querySelectorAll("[data-hq] [data-hq-view]").forEach((el) => { el.hidden = el.dataset.hqView !== key; });
+      vids.forEach((v) => { if (!v.hidden) seen.set(v, true); });
+      sync();
+    }));
   }
   /* Hero film: a smoke loop behind the globe. Fetched after the page has loaded, so it never slows first paint. */
+  /* Decode below-the-fold images one by one after the page has loaded, so scrolling never waits on a decode. */
+  function initWarmImages() {
+    if (navigator.connection && navigator.connection.saveData) return;
+    const go = async () => {
+      for (const img of Array.from(document.querySelectorAll("img[loading='lazy']"))) {
+        img.loading = "eager";
+        try { await img.decode(); } catch (e) {}
+        await new Promise((r) => setTimeout(r, 60));
+      }
+    };
+    const start = () => setTimeout(go, 2500);
+    if (document.readyState === "complete") start(); else window.addEventListener("load", start, { once: true });
+  }
   function initHeroFilm() {
     const film = document.querySelector("[data-hero-film]");
     const v = film && film.querySelector("video");
@@ -587,7 +616,7 @@
   function initKinetic() {
     if (window.innerWidth <= 760) return;
     gsap.utils.toArray(".work__head h2, .gallery__head h2, .agents__head h2, .more__head h2").forEach((h) => {
-      gsap.fromTo(h, { x: 40, letterSpacing: "-0.03em" }, { x: -24, letterSpacing: "-0.055em", ease: "none",
+      gsap.fromTo(h, { x: 40 }, { x: -24, ease: "none", force3D: true,
         scrollTrigger: { trigger: h, start: "top bottom", end: "bottom top", scrub: 1.2 } });
     });
   }
@@ -756,6 +785,7 @@
   initAgents();
   initHqVideo();
   initHeroFilm();
+  initWarmImages();
   initApprove();
   initDemos();
   initMarquee();
