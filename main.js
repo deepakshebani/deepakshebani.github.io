@@ -28,6 +28,7 @@
     initGallery();
     initHqVideo();
     initApprove();
+    initAdgen();
     initDemos();
     initMenu();
     initGlobePointer();
@@ -414,6 +415,41 @@
     }
   }
   /* The Approve button on the run log. Bound on both the motion and the no-motion path. */
+  /* AI ads card: the brief types itself, seven steps light in turn, the ads print out, fan into sizes and get stamped. Loops while on screen. */
+  function initAdgen() {
+    const root = document.querySelector("[data-adgen]");
+    if (!root) return;
+    const steps = Array.from(root.querySelectorAll(".adgen__rail li")), label = root.querySelector("[data-adgen-label]"), brief = root.querySelector("[data-adgen-brief]");
+    const NAMES = ["Brief", "Brand kit", "Concepts", "Copy per placement", "AI images", "Every size", "QA + export"];
+    const text = brief.textContent;
+    const show = (s) => {
+      steps.forEach((li, i) => { li.classList.toggle("is-on", i <= s); li.classList.toggle("is-now", i === s); });
+      root.classList.toggle("is-kit", s >= 1); root.classList.toggle("is-gen", s >= 4); root.classList.toggle("is-sized", s >= 5); root.classList.toggle("is-done", s >= 6);
+      label.textContent = s < 0 ? "Waiting for a brief" : `Step ${s + 1} of 7: ${NAMES[s]}`;
+    };
+    if (html.classList.contains("no-motion")) { show(6); return; }
+    let on = false, run = 0;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    async function loop() {
+      const id = ++run;
+      while (id === run) {
+        show(-1); brief.textContent = ""; brief.classList.add("is-typing");
+        await wait(500);
+        while (!on && id === run) await wait(400);
+        show(0);
+        for (let i = 1; i <= text.length && id === run; i += 1) { brief.textContent = text.slice(0, i); await wait(26); }
+        brief.classList.remove("is-typing");
+        for (const [s, ms] of [[1, 800], [2, 800], [3, 800], [4, 1900], [5, 1300], [6, 3600]]) { if (id !== run) return; await wait(s === 1 ? 500 : 0); show(s); await wait(ms); }
+      }
+    }
+    new IntersectionObserver((e) => { on = e[0].isIntersecting; }, { threshold: 0.3 }).observe(root);
+    loop();
+    if (!coarse) {
+      const ads = root.querySelector("[data-adgen-ads]");
+      root.addEventListener("pointermove", (e) => { const r = root.getBoundingClientRect(); ads.style.setProperty("--tx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); ads.style.setProperty("--ty", ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); });
+      root.addEventListener("pointerleave", () => { ads.style.setProperty("--tx", "0"); ads.style.setProperty("--ty", "0"); });
+    }
+  }
   function initApprove() {
     const term = document.querySelector("[data-term]");
     const btn = term && term.querySelector("[data-approve]");
@@ -819,6 +855,7 @@
   initHeroFilm();
   initWarmImages();
   initApprove();
+  initAdgen();
   initDemos();
   initMarquee();
   initProgress();
