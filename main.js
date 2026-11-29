@@ -522,6 +522,20 @@
     const io = new IntersectionObserver((e) => { e.forEach((x) => { if (x.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); } }); }, { threshold: 0.25 });
     io.observe(v);
   }
+  /* Hero film: a smoke loop behind the globe. Desktop only, fetched after the page has loaded, so it never slows first paint. */
+  function initHeroFilm() {
+    const film = document.querySelector("[data-hero-film]");
+    const v = film && film.querySelector("video");
+    if (!v || coarse || window.innerWidth <= 760) return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    const start = () => setTimeout(() => {
+      v.src = v.dataset.src;
+      v.addEventListener("playing", () => film.classList.add("is-on"), { once: true });
+      v.play().catch(() => {});
+      new IntersectionObserver((e) => { if (e[0].isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.05 }).observe(film);
+    }, 1200);
+    if (document.readyState === "complete") start(); else window.addEventListener("load", start, { once: true });
+  }
 
   /* ---------- marquee ---------- */
   function initMarquee() {
@@ -741,6 +755,7 @@
   initGallery();
   initAgents();
   initHqVideo();
+  initHeroFilm();
   initApprove();
   initDemos();
   initMarquee();
