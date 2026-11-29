@@ -887,3 +887,13 @@ html.no-motion .term__log--script li { opacity: 1; }
 .hero__film::after { content: ""; position: absolute; inset: 0; background: var(--accent); mix-blend-mode: multiply; transition: background 1.2s var(--ease); }
 @media (max-width: 760px) { .hero__film { display: none; } }
 html.no-motion .hero__film { display: none; }
+
+/* Glitch pass: tablet chapter heads stack; n8n diagram never crops on phone */
+@media (max-width: 1024px) {
+  .gallery__head, .agents__head { grid-template-columns: minmax(0, 1fr); }
+  .gallery__head p, .agents__head p { justify-self: start; }
+}
+@media (max-width: 760px) {
+  .card__chart--n8n { min-height: 0; aspect-ratio: auto !important; }
+  .card__chart--n8n .n8n { height: auto; aspect-ratio: 640 / 360; }
+}
