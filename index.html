@@ -121,7 +121,7 @@
   <!-- ABOUT -->
   <section class="about" id="about">
     <figure class="about__photo" data-image-reveal>
-      <img src="assets/photo.jpg" width="1200" height="1200" alt="Deepak Shebani" loading="lazy">
+      <img src="assets/photo.jpg" width="800" height="800" alt="Deepak Shebani" loading="lazy">
     </figure>
     <div class="about__text">
       <h2 data-motion-text="lines">Five years in B2B ad sales.
@@ -387,7 +387,14 @@ Then I started building the tools myself.</h2>
       <p data-reveal="fade-up">Small teams of agents, each with one job and a memory, that hand work to each other and stop where a human should decide. Plus chatbots that answer from your own data.</p>
     </header>
 
-    <div class="agents__stage">
+    <div class="demos" role="tablist" aria-label="Pick a live example">
+      <span class="demos__label">Live examples</span>
+      <button type="button" role="tab" class="is-active" aria-selected="true" data-demo-tab="chat">WhatsApp agent</button>
+      <button type="button" role="tab" aria-selected="false" data-demo-tab="voice">Voice agent</button>
+      <button type="button" role="tab" aria-selected="false" data-demo-tab="crew">Crew run</button>
+    </div>
+
+    <div class="agents__stage" data-demo="crew" hidden>
       <div class="net" data-net aria-label="Agent network: an orchestrator in the middle and six agents around it, handing work on in turn">
         <svg class="net__svg" viewBox="0 0 800 800" aria-hidden="true"></svg>
         <div class="net__nodes"></div>
@@ -405,6 +412,46 @@ Then I started building the tools myself.</h2>
           <li data-line><b>09:25</b><em>publisher</em>uploaded as private, waiting for my OK</li>
           <li data-line class="term__wait"><b>09:25</b><em>you</em><span class="term__gate"><button type="button" class="term__ok" data-approve>Approve</button><span class="term__done">approved, published</span></span></li>
         </ol>
+      </div>
+    </div>
+
+
+    <div class="agents__stage" data-demo="chat">
+      <div class="phone" data-chat aria-label="Demo: a WhatsApp reply agent for a made-up barber shop">
+        <div class="phone__screen">
+          <div class="chat__head"><span class="chat__avatar" aria-hidden="true">FB</span><span class="chat__who"><strong>Fade Barbers</strong><small>demo shop, replies by AI agent</small></span><span class="chat__live" data-chat-status>online</span></div>
+          <div class="chat__body" data-chat-body data-lenis-prevent aria-live="polite"></div>
+          <div class="chat__chips" data-chat-chips>
+            <button type="button" data-chip="book" disabled>Book 2 pm</button>
+            <button type="button" data-chip="price" disabled>How much is a cut?</button>
+            <button type="button" data-chip="human" disabled>Talk to a person</button>
+          </div>
+        </div>
+      </div>
+      <div class="term" aria-label="What the agent did behind each reply">
+        <div class="term__bar"><i></i><i></i><i></i><span>whatsapp-agent, behind each reply</span><button type="button" class="term__again" data-chat-reset>Restart</button></div>
+        <ol class="term__log term__log--trace" data-chat-trace></ol>
+        <p class="term__note">It plays by itself. Tap a question to take over. The agent answers from the shop's own hours, prices and calendar, and hands over when you ask for a person.</p>
+      </div>
+    </div>
+
+    <div class="agents__stage" data-demo="voice" hidden>
+      <div class="call" data-call>
+        <div class="call__orb" aria-hidden="true"><span></span></div>
+        <div class="call__bars" data-call-bars aria-hidden="true"></div>
+        <button type="button" class="call__play" data-call-play aria-pressed="false">Play the call</button>
+        <p class="call__meta">Demo call to a made-up barber shop. Voices made with ElevenLabs.</p>
+        <audio data-call-audio preload="none" src="assets/audio/voice-agent.mp3"></audio>
+      </div>
+      <div class="term" aria-label="Transcript of the demo call">
+        <div class="term__bar"><i></i><i></i><i></i><span>voice-agent, one phone call</span></div>
+        <ol class="term__log term__log--script" data-call-lines>
+          <li data-t="0" data-who="caller"><b>0:00</b><em>caller</em>Hi, can I get a haircut tomorrow afternoon?</li>
+          <li data-t="2.7" data-who="agent"><b>0:03</b><em>agent</em>Sure. I have two o'clock or four thirty tomorrow. Which one suits you?</li>
+          <li data-t="6.6" data-who="caller"><b>0:07</b><em>caller</em>Two is great. The name is Conor.</li>
+          <li data-t="9.0" data-who="agent"><b>0:09</b><em>agent</em>Booked. Conor, tomorrow at two. I'll text you a reminder. See you then!</li>
+        </ol>
+        <p class="term__note">The agent picks up, checks the calendar, books the slot and sends a text reminder.</p>
       </div>
     </div>
 

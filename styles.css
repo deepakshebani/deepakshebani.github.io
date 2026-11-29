@@ -801,3 +801,81 @@ html.no-motion .crew__team i { animation: none; }
   .node__hint { width: 150px; font-size: 12px; }
 }
 @media (min-width: 1025px) { .net { max-width: 520px; } .agents .hq, .agents .crews { margin-top: clamp(20px, 3.5vh, 36px); } }
+
+/* AI agents: live example switcher, WhatsApp agent, voice agent */
+.demos { max-width: var(--max); margin: 0 auto clamp(14px, 2.5vh, 26px); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.demos__label { font-size: 13px; color: var(--bone-dim); margin-right: 8px; display: inline-flex; align-items: center; gap: 8px; }
+.demos__label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: blink 1.6s steps(2, start) infinite; }
+.demos button { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--bone-faint); color: var(--bone-dim); font-family: var(--display); font-weight: 500; font-size: 15px; transition: color 0.35s var(--ease), border-color 0.35s var(--ease), background 0.35s var(--ease); }
+.demos button:hover { color: var(--bone); border-color: rgba(236,231,220,0.4); }
+.demos button.is-active { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.agents__stage:not([hidden]) { animation: demoin 0.7s var(--ease); }
+@keyframes demoin { from { opacity: 0; transform: translateY(14px); } }
+html.no-motion .agents__stage, html.no-motion .demos__label::before { animation: none; }
+.agents__stage[data-demo="chat"], .agents__stage[data-demo="voice"] { align-items: center; }
+
+.phone { width: min(100%, 330px); margin: 0 auto; padding: 9px; border-radius: 38px; background: #10151a; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 80px color-mix(in srgb, var(--accent) 14%, transparent); }
+.phone__screen { border-radius: 30px; overflow: hidden; background: #0b141a; display: grid; grid-template-rows: auto 1fr auto; height: 470px; }
+.chat__head { display: flex; align-items: center; gap: 10px; padding: 13px 14px; background: #1f2c34; }
+.chat__avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--ink); font: 700 12px/1 var(--display); flex: none; }
+.chat__who { display: grid; gap: 2px; min-width: 0; }
+.chat__who strong { font: 600 15px/1.1 var(--display); color: var(--bone); }
+.chat__who small { font-size: 11.5px; color: var(--bone-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat__live { margin-left: auto; font-size: 11px; color: var(--accent); display: inline-flex; align-items: center; gap: 5px; }
+.chat__live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.chat__body { padding: 14px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; background: radial-gradient(circle at 20% 10%, rgba(255,255,255,0.03), transparent 40%), #0b141a; }
+.chat__body::-webkit-scrollbar { display: none; }
+.msg { max-width: 84%; padding: 8px 11px; border-radius: 12px; font-size: 14.5px; line-height: 1.35; color: #e9edef; animation: msgin 0.4s var(--ease); flex: none; }
+.msg--me { align-self: flex-end; background: #005c4b; border-top-right-radius: 3px; }
+.msg--them { align-self: flex-start; background: #1f2c34; border-top-left-radius: 3px; }
+.msg--typing { display: inline-flex; gap: 4px; padding: 12px 13px; }
+.msg--typing i { width: 6px; height: 6px; border-radius: 50%; background: rgba(233,237,239,0.6); animation: typing 1s ease-in-out infinite; }
+.msg--typing i:nth-child(2) { animation-delay: 0.15s; } .msg--typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing { 0%, 60%, 100% { transform: none; opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+@keyframes msgin { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+.chat__chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 12px; background: #111b21; }
+.chat__chips button { font: 500 12.5px/1 var(--body); padding: 8px 11px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); transition: background 0.3s var(--ease), color 0.3s var(--ease), opacity 0.3s var(--ease); cursor: pointer; }
+.chat__chips button:hover:not(:disabled) { background: var(--accent); color: var(--ink); }
+.chat__chips button:disabled { opacity: 0.35; cursor: default; }
+.chat__chips button.is-used { text-decoration: line-through; }
+.term__again { margin-left: auto; font: 500 12px/1 var(--body); color: var(--bone-dim); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--bone-faint); cursor: pointer; }
+.term__again:hover { color: var(--bone); border-color: rgba(236,231,220,0.4); }
+.term__log--trace { min-height: 230px; align-content: start; }
+.term__log--trace li, .term__log--script li { grid-template-columns: 30px 96px 1fr; }
+.term__log--trace li { animation: msgin 0.4s var(--ease); }
+.term__log li.is-warn em { color: var(--amber); }
+.term__note { margin: 0; padding: 14px 18px 18px; border-top: 1px solid var(--bone-faint); font-family: var(--body); font-size: 14px; color: var(--bone-dim); }
+
+.call { display: grid; justify-items: center; gap: 22px; text-align: center; padding: 10px 0; }
+.call__orb { position: relative; width: clamp(130px, 16vw, 190px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 95%, white), color-mix(in srgb, var(--accent) 35%, var(--ink)) 70%); box-shadow: 0 0 80px color-mix(in srgb, var(--accent) 45%, transparent); transition: transform 0.5s var(--ease), filter 0.5s var(--ease); }
+.call__orb span { position: absolute; inset: -14px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); opacity: 0; }
+.call.is-playing .call__orb span { animation: ping 1.8s var(--ease) infinite; }
+.call[data-who="agent"] .call__orb { transform: scale(1.08); }
+.call[data-who="caller"] .call__orb { transform: scale(0.9); filter: grayscale(1) brightness(0.8); }
+.call__bars { display: flex; align-items: center; gap: 4px; height: 54px; }
+.call__bars i { width: 4px; height: 100%; border-radius: 2px; background: var(--accent); transform: scaleY(0.08); opacity: 0.5; transition: transform 0.4s var(--ease), opacity 0.4s var(--ease); }
+.call.is-playing .call__bars i { opacity: 1; animation: callbar 0.8s ease-in-out infinite alternate; animation-delay: var(--dl, 0s); }
+.call[data-who="caller"] .call__bars i { background: var(--bone); }
+@keyframes callbar { from { transform: scaleY(0.1); } to { transform: scaleY(var(--h, 0.6)); } }
+.call__play { font: 600 15px/1 var(--display); padding: 14px 26px; border-radius: 999px; background: var(--accent); color: var(--ink); cursor: pointer; transition: transform 0.4s var(--ease), background 0.3s var(--ease); }
+.call__play:hover { transform: translateY(-2px); background: var(--bone); }
+.call__meta { margin: 0; font-size: 13px; color: var(--bone-dim); max-width: 34ch; }
+.term__log--script li { opacity: 0.38; transform: none; transition: opacity 0.4s var(--ease); }
+.term__log--script li.is-on { opacity: 1; }
+.term__log--script li.is-now { color: var(--bone); }
+.term__log--script li[data-who="caller"] em { color: var(--bone); }
+html.no-motion .term__log--script li { opacity: 1; }
+@media (max-width: 760px) {
+  .demos button { padding: 8px 12px; font-size: 14px; }
+  .demos__label { width: 100%; }
+  .phone__screen { height: 420px; }
+  .term__log--trace { min-height: 150px; }
+  .term__log--trace li, .term__log--script li { grid-template-columns: 24px 74px 1fr; }
+}
+.term__log--trace { max-height: 300px; overflow-y: auto; scrollbar-width: none; }
+.term__log--trace::-webkit-scrollbar { display: none; }
+.msg__meta { float: right; margin: 6px 0 -2px 10px; font-size: 10.5px; color: rgba(233,237,239,0.55); display: inline-flex; gap: 4px; align-items: center; }
+.msg__meta b { font-weight: 400; letter-spacing: -0.2em; transition: color 0.4s var(--ease); }
+.msg.is-read .msg__meta b { color: #53bdeb; }
+.chat__live.is-typing { color: var(--bone); }
+.chat__chips button.is-tap { background: var(--accent); color: var(--ink); transform: scale(0.94); }

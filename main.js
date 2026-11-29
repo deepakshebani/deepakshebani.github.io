@@ -21,13 +21,14 @@
     html.classList.add("no-motion", "loaded");
     window.addEventListener("scroll", () => document.querySelector(".topbar").classList.toggle("is-scrolled", window.scrollY > 80), { passive: true });
     document.querySelectorAll(".card").forEach((c) => c.classList.add("is-in"));
-    try { const b = buildNet(); if (b) { const w = b.net.clientWidth, h = b.net.clientHeight; b.nodes.forEach((n) => { n.el.style.left = (n.x / 800 * w) + "px"; n.el.style.top = (n.y / 800 * h) + "px"; }); } } catch (e) {}
+    try { const b = buildNet(); if (b) { const put = () => { const w = b.net.clientWidth, h = b.net.clientHeight; b.nodes.forEach((n) => { n.el.style.left = (n.x / 800 * w) + "px"; n.el.style.top = (n.y / 800 * h) + "px"; }); }; put(); window.addEventListener("resize", put); } } catch (e) {}
     document.querySelectorAll("[data-term] [data-line]").forEach((l) => l.classList.add("is-on"));
     initWall();
     initTabs();
     initGallery();
     initHqVideo();
     initApprove();
+    initDemos();
     initMenu();
     initGlobePointer();
     if (reduce && hasGsap) initCounters(true);
@@ -385,6 +386,134 @@
       term.dispatchEvent(new CustomEvent("approved"));
     });
   }
+  /* Live examples: tab switcher, WhatsApp reply demo, voice call demo. Bound on both paths. */
+  function initDemos() {
+    const tabs = Array.from(document.querySelectorAll("[data-demo-tab]"));
+    const panels = Array.from(document.querySelectorAll("[data-demo]"));
+    if (!tabs.length) return;
+    const audio = document.querySelector("[data-call-audio]");
+    let chatStarted = false;
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      const key = tab.dataset.demoTab;
+      tabs.forEach((t) => { const onTab = t === tab; t.classList.toggle("is-active", onTab); t.setAttribute("aria-selected", String(onTab)); });
+      panels.forEach((p) => { p.hidden = p.dataset.demo !== key; });
+      if (audio && key !== "voice") audio.pause();
+      window.dispatchEvent(new Event("resize"));
+      if (key === "chat" && !chatStarted) { chatStarted = true; chatIntro(); }
+    }));
+
+    /* WhatsApp-style reply agent */
+    const body = document.querySelector("[data-chat-body]");
+    const trace = document.querySelector("[data-chat-trace]");
+    const chips = Array.from(document.querySelectorAll("[data-chip]"));
+    const reset = document.querySelector("[data-chat-reset]");
+    const status = document.querySelector("[data-chat-status]");
+    const phone = document.querySelector("[data-chat]");
+    let run = 0, inView = false;
+    /* Plays by itself like a live chat until the visitor taps something. Off when motion is reduced. */
+    let auto = !html.classList.contains("no-motion");
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const clock = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    function bubble(side, text) {
+      const d = document.createElement("div");
+      d.className = "msg msg--" + side;
+      if (text === null) { d.classList.add("msg--typing"); d.innerHTML = "<i></i><i></i><i></i>"; }
+      else {
+        d.textContent = text;
+        const meta = document.createElement("span"); meta.className = "msg__meta"; meta.textContent = clock();
+        if (side === "me") { const tick = document.createElement("b"); tick.textContent = "\u2713\u2713"; meta.appendChild(tick); setTimeout(() => d.classList.add("is-read"), 700); }
+        d.appendChild(meta);
+      }
+      body.appendChild(d); body.scrollTop = body.scrollHeight;
+      return d;
+    }
+    function log(tool, text, warn) {
+      const li = document.createElement("li");
+      li.className = "is-on" + (warn ? " is-warn" : "");
+      const b = document.createElement("b"); b.textContent = String(trace.children.length + 1).padStart(2, "0");
+      const em = document.createElement("em"); em.textContent = tool;
+      li.appendChild(b); li.appendChild(em); li.appendChild(document.createTextNode(text));
+      trace.appendChild(li);
+      trace.scrollTop = trace.scrollHeight;
+    }
+    async function agentSays(id, steps, text) {
+      await wait(450); if (id !== run) return false;
+      const typing = bubble("them", null);
+      if (status) { status.textContent = "typing\u2026"; status.classList.add("is-typing"); }
+      for (const st of steps) { await wait(620); if (id !== run) return false; log(st[0], st[1], st[2]); }
+      await wait(850); if (id !== run) return false;
+      typing.remove(); bubble("them", text); log("reply", "sent on WhatsApp");
+      if (status) { status.textContent = "online"; status.classList.remove("is-typing"); }
+      return true;
+    }
+    const REPLIES = {
+      book: ["Book me in for 2 pm please", [["calendar", "Saturday 2:00 pm is free, booked"], ["reminder", "set for Friday"]], "Done. Saturday at 2:00 pm is yours. I'll send a reminder the day before."],
+      price: ["How much is a cut?", [["price list", "read from the shop's own list"]], "A cut is €25. Cut and beard is €35."],
+      human: ["Can I talk to a person?", [["handover", "chat passed to Sam, agent stops here", true]], "No problem. I've passed this chat to Sam. He'll reply here shortly."],
+    };
+    async function chatIntro() {
+      if (!body) return;
+      const id = ++run;
+      body.innerHTML = ""; trace.innerHTML = "";
+      chips.forEach((c) => { c.disabled = true; c.classList.remove("is-used"); });
+      await wait(500); if (id !== run) return;
+      bubble("me", "Hi, are you open Saturday?"); log("inbox", "new WhatsApp message read");
+      const done = await agentSays(id, [["knowledge", "opening hours looked up"]], "Hi! Yes, Saturday 9 to 5. Want me to book you in?");
+      if (done) { chips.forEach((c) => { c.disabled = false; }); if (auto) autoplay(id); }
+    }
+    async function ask(chip) {
+      const r = REPLIES[chip.dataset.chip]; if (!r || chip.classList.contains("is-used")) return;
+      const id = run;
+      chips.forEach((c) => { c.disabled = true; });
+      chip.classList.add("is-used");
+      bubble("me", r[0]); log("inbox", "new WhatsApp message read");
+      const done = await agentSays(id, r[1], r[2]);
+      if (done) chips.forEach((c) => { c.disabled = c.classList.contains("is-used"); });
+    }
+    async function autoplay(id) {
+      while (auto && id === run) {
+        const nextChip = chips.find((c) => !c.classList.contains("is-used"));
+        if (!nextChip) { await wait(7000); if (auto && id === run) chatIntro(); return; }
+        await wait(1900);
+        while (!inView && auto && id === run) await wait(500);
+        if (!auto || id !== run) return;
+        nextChip.classList.add("is-tap"); await wait(380); nextChip.classList.remove("is-tap");
+        if (!auto || id !== run) return;
+        await ask(nextChip);
+      }
+    }
+    chips.forEach((chip) => chip.addEventListener("click", () => { auto = false; ask(chip); }));
+    if (reset) reset.addEventListener("click", () => { auto = false; chatIntro(); });
+    if (phone) new IntersectionObserver((e) => {
+      inView = e[0].isIntersecting;
+      if (inView && !chatStarted) { chatStarted = true; chatIntro(); }
+    }, { threshold: 0.35 }).observe(phone);
+
+    /* Voice agent call */
+    const call = document.querySelector("[data-call]");
+    const play = document.querySelector("[data-call-play]");
+    const bars = document.querySelector("[data-call-bars]");
+    const script = Array.from(document.querySelectorAll("[data-call-lines] li"));
+    if (bars) for (let i = 0; i < 28; i += 1) { const b = document.createElement("i"); b.style.setProperty("--h", (0.25 + Math.abs(Math.sin(i * 1.7)) * 0.75).toFixed(2)); b.style.setProperty("--dl", (-(i % 7) * 0.13).toFixed(2) + "s"); bars.appendChild(b); }
+    if (audio && play && call) {
+      const sync = () => {
+        const t = audio.currentTime; let who = "";
+        script.forEach((li, i) => {
+          const start = Number(li.dataset.t), end = i + 1 < script.length ? Number(script[i + 1].dataset.t) : 1e9;
+          const now = !audio.paused && t >= start && t < end;
+          li.classList.toggle("is-on", t >= start && (t > 0 || !audio.paused));
+          li.classList.toggle("is-now", now);
+          if (now) who = li.dataset.who;
+        });
+        call.dataset.who = who;
+      };
+      const state = () => { const on = !audio.paused && !audio.ended; call.classList.toggle("is-playing", on); play.setAttribute("aria-pressed", String(on)); play.textContent = on ? "Pause" : (audio.currentTime > 0 && !audio.ended ? "Resume" : "Play the call"); sync(); };
+      play.addEventListener("click", () => { if (audio.paused) { if (audio.ended) audio.currentTime = 0; audio.play().catch(() => {}); } else audio.pause(); });
+      ["play", "pause", "ended"].forEach((ev) => audio.addEventListener(ev, state));
+      audio.addEventListener("timeupdate", sync);
+      new IntersectionObserver((e) => { if (!e[0].isIntersecting) audio.pause(); }, { threshold: 0.05 }).observe(call);
+    }
+  }
 
   /* ---------- HQ video: play only while on screen ---------- */
   function initHqVideo() {
@@ -613,6 +742,7 @@
   initAgents();
   initHqVideo();
   initApprove();
+  initDemos();
   initMarquee();
   initProgress();
   initTopbar();
