@@ -421,7 +421,13 @@
     if (!root) return;
     const steps = Array.from(root.querySelectorAll(".adgen__rail li")), label = root.querySelector("[data-adgen-label]"), brief = root.querySelector("[data-adgen-brief]");
     const NAMES = ["Brief", "Brand kit", "Concepts", "Copy per placement", "AI images", "Every size", "QA + export"];
-    const text = brief.textContent;
+    const SETS = [
+      ["Barking Dog Media. Meta ads. Goal: more booked jobs.", "ad-story", "ad-35", "ad-hero"],
+      ["Slateline Roofing (demo). Goal: free roof checks booked.", "roof-story", "roof-offer", "roof-hero"],
+      ["Brightwall Painters (demo). Goal: fixed-price quotes.", "paint-story", "paint-offer", "paint-hero"],
+    ];
+    const imgs = Array.from(root.querySelectorAll(".adgen__ad img"));
+    let setIx = 0, text = SETS[0][0];
     const show = (s) => {
       steps.forEach((li, i) => { li.classList.toggle("is-on", i <= s); li.classList.toggle("is-now", i === s); });
       root.classList.toggle("is-kit", s >= 1); root.classList.toggle("is-gen", s >= 4); root.classList.toggle("is-sized", s >= 5); root.classList.toggle("is-done", s >= 6);
@@ -434,7 +440,9 @@
       const id = ++run;
       while (id === run) {
         show(-1); brief.textContent = ""; brief.classList.add("is-typing");
-        await wait(500);
+        await wait(650);
+        const set = SETS[setIx % SETS.length]; setIx += 1; text = set[0];
+        imgs.forEach((im, i) => { const src = "assets/ads/" + set[i + 1] + ".jpg"; if (im.getAttribute("src") !== src) { im.loading = "eager"; im.src = src; } });
         while (!on && id === run) await wait(400);
         show(0);
         for (let i = 1; i <= text.length && id === run; i += 1) { brief.textContent = text.slice(0, i); await wait(26); }
@@ -444,6 +452,7 @@
     }
     new IntersectionObserver((e) => { on = e[0].isIntersecting; }, { threshold: 0.3 }).observe(root);
     loop();
+    setTimeout(() => SETS.slice(1).forEach((set) => set.slice(1).forEach((n) => { const im = new Image(); im.src = "assets/ads/" + n + ".jpg"; })), 5000);
     if (!coarse) {
       const ads = root.querySelector("[data-adgen-ads]");
       root.addEventListener("pointermove", (e) => { const r = root.getBoundingClientRect(); ads.style.setProperty("--tx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); ads.style.setProperty("--ty", ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); });
