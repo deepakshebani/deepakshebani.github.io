@@ -742,3 +742,13 @@ html.no-motion .n8n__node, html.no-motion .n8n__pkt { opacity: 1; transform: non
 html.no-motion .pipe li, html.no-motion .fan img { opacity: 1; transform: translate(var(--x, -50%), 0) rotate(var(--r, 0deg)); }
 @media (max-width: 1024px) { .grid--2 { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .card__chart--ads { grid-template-columns: 1fr; } .fan { min-height: 240px; } .grid--2 .card__chart { aspect-ratio: auto; } .card__chart--n8n { aspect-ratio: 16 / 9 !important; } }
+
+/* Job Hunt HQ: looping office orbit */
+.hq { max-width: var(--max); margin: clamp(28px, 5vh, 56px) auto 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: center; }
+.hq__media { margin: 0; min-width: 0; }
+.hq__media .device--desktop { border-radius: 14px; box-shadow: 0 40px 100px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.08), 0 0 80px color-mix(in srgb, var(--accent) 18%, transparent); }
+.hq__video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #1f2a40; }
+.hq__text { display: grid; gap: 14px; align-content: center; }
+.hq__text h3 { font-size: clamp(24px, 2.4vw, 34px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.05; }
+.hq__text > p:not(.card__stat) { color: var(--bone-dim); font-size: 16px; max-width: 46ch; }
+@media (max-width: 1024px) { .hq { grid-template-columns: 1fr; } }

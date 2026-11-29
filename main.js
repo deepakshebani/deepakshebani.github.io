@@ -28,6 +28,7 @@
     initWall();
     initTabs();
     initGallery();
+    initHqVideo();
     initMenu();
     initGlobePointer();
     if (reduce && hasGsap) initCounters(true);
@@ -333,6 +334,14 @@
     nodes.forEach((n, i) => n.el.addEventListener("pointerenter", () => { active = i; }));
   }
 
+  /* ---------- HQ video: play only while on screen ---------- */
+  function initHqVideo() {
+    const v = document.querySelector("[data-hq-video]");
+    if (!v) return;
+    const io = new IntersectionObserver((e) => { e.forEach((x) => { if (x.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); } }); }, { threshold: 0.25 });
+    io.observe(v);
+  }
+
   /* ---------- marquee ---------- */
   function initMarquee() {
     const track = document.querySelector("[data-marquee]");
@@ -550,6 +559,7 @@
   initHeroScroll();
   initGallery();
   initAgents();
+  initHqVideo();
   initMarquee();
   initProgress();
   initTopbar();
