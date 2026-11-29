@@ -7,14 +7,12 @@
   const hasGsap = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
 
   const AGENTS = [
-    ["Idea scout", "finds breakout topics and checks the facts"],
+    ["Topic picker", "ranks proven topics, picks one"],
     ["Scriptwriter", "hooks, script, titles"],
-    ["Clip producer", "plates, AI shots, voice, music; quotes cost first"],
+    ["Clip producer", "plates and AI shots; quotes cost first"],
     ["Editor", "cuts, captions, renders"],
-    ["QA reviewer", "facts, policy, frames, loudness"],
+    ["QA reviewer", "facts, frames, loudness"],
     ["Publisher", "uploads private, waits for my OK"],
-    ["Analyst", "reads Studio numbers, writes what worked"],
-    ["Reply agent", "drafts comment replies for approval"],
   ];
   const ACCENT = { automation: "#37d6c3", ads: "#f2b544", web: "#b79cff", dash: "#ff8f6b", agents: "#9ef0a8" };
 
@@ -29,6 +27,7 @@
     initTabs();
     initGallery();
     initHqVideo();
+    initApprove();
     initMenu();
     initGlobePointer();
     if (reduce && hasGsap) initCounters(true);
@@ -266,72 +265,125 @@
     const svg = net.querySelector("svg");
     const wrap = net.querySelector(".net__nodes");
     const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k])); svg.appendChild(e); return e; };
     const cx = 400, cy = 400, r = 290;
-    const ring = document.createElementNS(NS, "circle");
-    ring.setAttribute("cx", cx); ring.setAttribute("cy", cy); ring.setAttribute("r", r); ring.setAttribute("class", "ring");
-    svg.appendChild(ring);
+    mk("circle", { cx, cy, r, class: "ring" });
+    mk("circle", { cx, cy, r: 150, class: "ring ring--spin" });
+    mk("circle", { cx, cy, r: 218, class: "ring ring--spin ring--rev" });
     const nodes = AGENTS.map(([name, hint], i) => {
       const a = -Math.PI / 2 + (i / AGENTS.length) * Math.PI * 2;
       const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
-      const line = document.createElementNS(NS, "line");
-      line.setAttribute("x1", cx); line.setAttribute("y1", cy); line.setAttribute("x2", x); line.setAttribute("y2", y);
-      svg.appendChild(line);
-      const packet = document.createElementNS(NS, "circle");
-      packet.setAttribute("r", 4); packet.setAttribute("class", "packet"); packet.setAttribute("cx", cx); packet.setAttribute("cy", cy);
-      svg.appendChild(packet);
+      const line = mk("line", { x1: cx, y1: cy, x2: x, y2: y, class: "spoke" });
       const el = document.createElement("div");
       el.className = "node";
       el.style.setProperty("--d", (i * 0.3) + "s");
       el.innerHTML = `<span class="node__dot"></span><span class="node__label">${name}</span><span class="node__hint">${hint}</span>`;
       wrap.appendChild(el);
-      return { x, y, el, packet, a, i };
+      return { x, y, el, line, a, i };
     });
+    const trail = [0, 1, 2, 3].map((k) => { const c = mk("circle", { r: 5.5 - k, cx, cy, class: "packet" }); c.style.opacity = "0"; return c; });
     const core = document.createElement("div");
     core.className = "node node--core";
     core.innerHTML = `<span class="node__dot"></span><span class="node__label">Orchestrator</span>`;
     core.style.left = "50%"; core.style.top = "50%";
     wrap.appendChild(core);
-    return { net, nodes, cx, cy };
+    return { net, nodes, cx, cy, core, trail };
   }
   function initAgents() {
     const built = buildNet();
     if (!built) return;
-    const { net, nodes, cx, cy } = built;
+    const { net, nodes, cx, cy, core, trail } = built;
     const place = () => {
       const w = net.clientWidth, h = net.clientHeight;
       nodes.forEach((n) => { n.el.style.left = (n.x / 800 * w) + "px"; n.el.style.top = (n.y / 800 * h) + "px"; });
     };
     place();
     window.addEventListener("resize", place);
-    let on = false, active = 0, t0 = performance.now();
+    const term = document.querySelector("[data-term]");
+    const lines = term ? Array.from(term.querySelectorAll("[data-line]")) : [];
+    const prog = term ? term.querySelector("[data-term-prog]") : null;
+    const GATE = nodes.length;
+    const C = { x: cx, y: cy };
+    const t0 = performance.now();
+    let on = false, step = -1, stepT = 0, timer = null;
     const io = new IntersectionObserver((e) => { on = e[0].isIntersecting; }, { threshold: 0.1 });
-    io.observe(net);
+    io.observe(net.closest(".agents__stage") || net);
+    const lerp = (a, b, p) => ({ x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p });
+    /* The packet relays: last agent hands back to the orchestrator, which hands to the next one. */
+    function at(p) {
+      if (step < 0) return C;
+      p = Math.max(0, Math.min(1, p));
+      const from = step === 0 ? C : nodes[step - 1];
+      const to = step === GATE ? C : nodes[step];
+      if (step === 0 || step === GATE) return lerp(from, to, p);
+      return p < 0.5 ? lerp(from, C, p * 2) : lerp(C, to, (p - 0.5) * 2);
+    }
     gsap.ticker.add(() => {
       if (!on) return;
-      const t = (performance.now() - t0) / 1000;
+      const now = performance.now(), t = (now - t0) / 1000;
       nodes.forEach((n, i) => {
         const fx = Math.sin(t * 0.6 + i) * 5, fy = Math.cos(t * 0.5 + i * 1.3) * 5;
         n.el.style.transform = `translate(calc(-50% + ${fx}px), calc(-50% + ${fy}px))`;
-        const p = i === active ? ((t * 1.2) % 1) : 0;
-        n.packet.setAttribute("cx", cx + (n.x - cx) * p);
-        n.packet.setAttribute("cy", cy + (n.y - cy) * p);
-        n.packet.style.opacity = i === active ? String(1 - Math.abs(p - 0.5) * 1.6) : "0";
+      });
+      const p = (now - stepT) / 950;
+      const fade = p > 1 ? Math.max(0, 1 - (p - 1) * 4) : 1;
+      trail.forEach((c, k) => {
+        const q = p - k * 0.05, pt = at(q);
+        c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y);
+        c.style.opacity = (step < 0 || q < 0) ? "0" : String((1 - k * 0.24) * fade);
       });
     });
-    const term = document.querySelector("[data-term]");
-    const lines = term ? Array.from(term.querySelectorAll("[data-line]")) : [];
-    let step = 0;
-    function tick() {
-      if (!on) { setTimeout(tick, 600); return; }
-      nodes.forEach((n, i) => n.el.classList.toggle("is-active", i === step));
-      active = step;
-      lines.forEach((l, i) => l.classList.toggle("is-on", i <= Math.min(step, lines.length - 1)));
-      step += 1;
-      if (step >= 7) { setTimeout(() => { step = 0; lines.forEach((l) => l.classList.remove("is-on")); tick(); }, 3200); return; }
-      setTimeout(tick, 1500);
+    function setStep(s) {
+      step = s; stepT = performance.now();
+      nodes.forEach((n, i) => {
+        n.el.classList.toggle("is-active", i === s);
+        n.el.classList.toggle("is-done", i < s);
+        n.line.classList.toggle("is-live", s >= 0 && (i === s || i === s - 1));
+      });
+      core.classList.toggle("is-wait", s === GATE);
+      core.classList.remove("is-ok");
+      lines.forEach((l, i) => l.classList.toggle("is-on", i <= s));
+      if (prog) prog.style.transform = `scaleX(${(s + 1) / (GATE + 1)})`;
     }
-    setTimeout(tick, 600);
-    nodes.forEach((n, i) => n.el.addEventListener("pointerenter", () => { active = i; }));
+    function next() {
+      if (!on) { timer = setTimeout(next, 500); return; }
+      if (step >= GATE) { if (term) term.classList.remove("is-approved"); setStep(-1); timer = setTimeout(next, 700); return; }
+      setStep(step + 1);
+      timer = setTimeout(next, step === GATE ? 5200 : 1500);
+    }
+    timer = setTimeout(next, 600);
+    if (term) term.addEventListener("approved", () => {
+      clearTimeout(timer);
+      core.classList.remove("is-wait"); core.classList.add("is-ok");
+      timer = setTimeout(next, 2600);
+    });
+    if (!coarse) {
+      const stage = net.closest(".agents__stage") || net;
+      const svg = net.querySelector("svg"), wrap = net.querySelector(".net__nodes");
+      const sx = gsap.quickTo(svg, "x", { duration: 0.9, ease: "power3.out" }), sy = gsap.quickTo(svg, "y", { duration: 0.9, ease: "power3.out" });
+      const wx = gsap.quickTo(wrap, "x", { duration: 0.9, ease: "power3.out" }), wy = gsap.quickTo(wrap, "y", { duration: 0.9, ease: "power3.out" });
+      stage.addEventListener("pointermove", (e) => {
+        const r = stage.getBoundingClientRect();
+        const mx = (e.clientX - r.left) / r.width - 0.5, my = (e.clientY - r.top) / r.height - 0.5;
+        sx(mx * 12); sy(my * 12); wx(mx * 26); wy(my * 26);
+      });
+      stage.addEventListener("pointerleave", () => { sx(0); sy(0); wx(0); wy(0); });
+      document.querySelectorAll(".crew").forEach((c) => c.addEventListener("pointermove", (e) => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+      }));
+    }
+  }
+  /* The Approve button on the run log. Bound on both the motion and the no-motion path. */
+  function initApprove() {
+    const term = document.querySelector("[data-term]");
+    const btn = term && term.querySelector("[data-approve]");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      if (term.classList.contains("is-approved")) return;
+      term.classList.add("is-approved");
+      term.dispatchEvent(new CustomEvent("approved"));
+    });
   }
 
   /* ---------- HQ video: play only while on screen ---------- */
@@ -560,6 +612,7 @@
   initGallery();
   initAgents();
   initHqVideo();
+  initApprove();
   initMarquee();
   initProgress();
   initTopbar();

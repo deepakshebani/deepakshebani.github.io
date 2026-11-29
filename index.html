@@ -388,13 +388,14 @@ Then I started building the tools myself.</h2>
     </header>
 
     <div class="agents__stage">
-      <div class="net" data-net aria-label="Agent network: an orchestrator in the middle and eight agents around it">
+      <div class="net" data-net aria-label="Agent network: an orchestrator in the middle and six agents around it, handing work on in turn">
         <svg class="net__svg" viewBox="0 0 800 800" aria-hidden="true"></svg>
         <div class="net__nodes"></div>
       </div>
 
       <div class="term" data-term aria-label="Example run of the YouTube crew">
         <div class="term__bar"><i></i><i></i><i></i><span>youtube-crew, one morning run</span></div>
+        <div class="term__prog" aria-hidden="true"><i data-term-prog></i></div>
         <ol class="term__log">
           <li data-line><b>09:00</b><em>topic picker</em>ranked 14 proven topics, picked one with a date peg in 8 days</li>
           <li data-line><b>09:02</b><em>scriptwriter</em>85 s script, 3 hooks scored, retention beats marked</li>
@@ -402,7 +403,7 @@ Then I started building the tools myself.</h2>
           <li data-line><b>09:21</b><em>editor</em>rendered 1080 x 1920, captions, music fitted to length</li>
           <li data-line><b>09:24</b><em>QA reviewer</em>frames PASS, loudness OK, watermark check clean</li>
           <li data-line><b>09:25</b><em>publisher</em>uploaded as private, waiting for my OK</li>
-          <li data-line class="term__wait"><b>09:25</b><em>you</em><span class="term__cursor"></span></li>
+          <li data-line class="term__wait"><b>09:25</b><em>you</em><span class="term__gate"><button type="button" class="term__ok" data-approve>Approve</button><span class="term__done">approved, published</span></span></li>
         </ol>
       </div>
     </div>
@@ -427,22 +428,27 @@ Then I started building the tools myself.</h2>
 
     <div class="crews" data-reveal-group>
       <div class="crew" data-reveal-item>
+        <span class="crew__team" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <h3>YouTube crew</h3>
         <p>Eight agents take a channel from idea to upload: scout, scriptwriter, clip producer, editor, QA reviewer, watermark checker, publisher, analyst.</p>
       </div>
       <div class="crew" data-reveal-item>
+        <span class="crew__team" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <h3>LinkedIn team</h3>
         <p>Seven agents behind LinkedIn HQ: planner, writer in my voice, lead researcher, company monitor, analyst. Nothing posts without my yes.</p>
       </div>
       <div class="crew" data-reveal-item>
+        <span class="crew__team" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <h3>Job hunt pipeline</h3>
         <p>Claude, Firecrawl and the Gmail API: finds roles, tailors a resume per job, logs it, reads replies. 40 applications in two days.</p>
       </div>
       <div class="crew" data-reveal-item>
+        <span class="crew__icon" aria-hidden="true"><svg viewBox="0 0 48 24"><rect x="1" y="2" width="24" height="13" rx="6.5"/><rect x="21" y="10" width="26" height="13" rx="6.5" class="b2"/></svg></span>
         <h3>Chatbots</h3>
         <p>Assistants that answer from your own data: the Ask helper on the Dublin Startup Map and the Ask Claude panel in my Command Centre.</p>
       </div>
       <div class="crew" data-reveal-item>
+        <span class="crew__icon" aria-hidden="true"><svg viewBox="0 0 48 24"><circle cx="8" cy="12" r="5"/><path d="M13 12h12"/><rect x="25" y="5" width="14" height="14" rx="3" class="b2"/></svg></span>
         <h3>How I build them</h3>
         <p>Each agent gets a written role, its own tools, a memory and a stop rule. Every spend is quoted first; every public action waits for a human.</p>
       </div>

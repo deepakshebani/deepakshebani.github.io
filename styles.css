@@ -752,3 +752,52 @@ html.no-motion .pipe li, html.no-motion .fan img { opacity: 1; transform: transl
 .hq__text h3 { font-size: clamp(24px, 2.4vw, 34px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.05; }
 .hq__text > p:not(.card__stat) { color: var(--bone-dim); font-size: 16px; max-width: 46ch; }
 @media (max-width: 1024px) { .hq { grid-template-columns: 1fr; } }
+
+/* AI agents v2: relay network, human gate, crew cards */
+.net__svg .ring--spin { stroke: color-mix(in srgb, var(--accent) 26%, transparent); stroke-dasharray: 3 14; transform-origin: 400px 400px; animation: netspin 46s linear infinite; }
+.net__svg .ring--rev { stroke-dasharray: 1 22; animation-duration: 70s; animation-direction: reverse; }
+@keyframes netspin { to { transform: rotate(360deg); } }
+.net__svg .spoke { transition: stroke 0.5s var(--ease), stroke-width 0.5s var(--ease); }
+.net__svg .spoke.is-live { stroke: var(--accent); stroke-width: 2; }
+.node.is-done .node__dot { background: color-mix(in srgb, var(--accent) 45%, var(--ink)); }
+.node.is-done .node__label { color: var(--bone-dim); }
+.node--core.is-wait .node__dot { background: var(--amber); box-shadow: 0 0 34px color-mix(in srgb, var(--amber) 70%, transparent); animation: gate 1.1s ease-in-out infinite; }
+.node--core.is-wait .node__label { border-color: var(--amber); color: var(--amber); }
+.node--core.is-ok .node__dot { transform: scale(1.5); box-shadow: 0 0 60px var(--accent); }
+@keyframes gate { 50% { transform: scale(1.35); } }
+.term__prog { height: 2px; background: var(--bone-faint); }
+.term__prog i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease); box-shadow: 0 0 10px var(--accent); }
+.term__log li:not(.is-on) { pointer-events: none; }
+.term__gate { display: flex; align-items: center; gap: 10px; }
+.term__ok { font: 600 12.5px/1 var(--body); padding: 8px 16px; border-radius: 999px; border: 0; background: var(--amber); color: var(--ink); cursor: pointer; position: relative; transition: background 0.3s var(--ease); }
+.term__ok::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.5px solid var(--amber); animation: okring 1.4s var(--ease) infinite; pointer-events: none; }
+@keyframes okring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.35, 1.7); opacity: 0; } }
+.term__ok:hover, .term__ok:focus-visible { background: var(--bone); }
+.term__done { display: none; color: var(--accent); }
+.term.is-approved .term__ok { display: none; }
+.term.is-approved .term__done { display: inline; }
+.term.is-approved .term__prog i { background: var(--bone); }
+html.no-motion .term__prog i { transform: none; }
+html.no-motion .ring--spin, html.no-motion .term__ok::after { animation: none; opacity: 0; }
+
+.crews { gap: 14px; }
+.crew { position: relative; padding: 18px 18px 20px; border: 1px solid var(--bone-faint); border-radius: 16px; background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent); overflow: hidden; transition: transform 0.5s var(--ease), border-color 0.5s var(--ease); }
+.crew::before { content: ""; position: absolute; left: var(--mx, 50%); top: var(--my, 0%); width: 260px; height: 260px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 20%, transparent), transparent); opacity: 0; transition: opacity 0.5s var(--ease); pointer-events: none; }
+.crew:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.crew:hover::before { opacity: 1; }
+.crew > * { position: relative; }
+.crew__team { display: flex; flex-wrap: wrap; gap: 5px; min-height: 24px; align-content: center; }
+.crew__team i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--ink); animation: crewdot 2.8s var(--ease) infinite; }
+.crew__team i:nth-child(3n) { animation-delay: 0.5s; } .crew__team i:nth-child(3n+1) { animation-delay: 1s; } .crew__team i:nth-child(4n) { animation-delay: 1.6s; }
+@keyframes crewdot { 0%, 70%, 100% { background: var(--ink); } 35% { background: var(--accent); } }
+.crew__icon { display: block; height: 24px; }
+.crew__icon svg { height: 24px; width: 48px; fill: none; stroke: var(--accent); stroke-width: 1.5; overflow: visible; }
+.crew__icon .b2 { fill: color-mix(in srgb, var(--accent) 30%, transparent); }
+html.no-motion .crew__team i { animation: none; }
+@media (max-width: 760px) {
+  .crews { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); padding: 4px var(--gutter) 10px; scrollbar-width: none; }
+  .crews::-webkit-scrollbar { display: none; }
+  .crew { flex: 0 0 76vw; scroll-snap-align: center; }
+  .node__hint { width: 150px; font-size: 12px; }
+}
+@media (min-width: 1025px) { .net { max-width: 520px; } .agents .hq, .agents .crews { margin-top: clamp(20px, 3.5vh, 36px); } }
