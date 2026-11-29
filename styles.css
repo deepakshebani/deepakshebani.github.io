@@ -653,3 +653,48 @@ html.menu-open { overflow: hidden; }
 .grid .card:hover { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
 .shot .device--desktop:hover { transform: translateY(-6px); }
 @media (min-width: 761px) and (max-width: 1024px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid .card:nth-child(3):last-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .grid .card:nth-child(3):last-child .card__media { aspect-ratio: auto; } }
+
+/* Salesforce card: animated Flow */
+.card__chart--flow { padding: 0; display: block; }
+.flow { width: 100%; height: 100%; display: block; color: var(--accent); font-family: var(--body); }
+.flow__path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; opacity: 0.55; stroke-dasharray: 400; stroke-dashoffset: 400; }
+.flow__path--fault { stroke: #ff7a7a; stroke-dasharray: 5 6; opacity: 0.7; }
+.card.is-in .flow__path { animation: flowdraw 1.2s var(--ease) forwards; }
+.card.is-in .flow__path:nth-of-type(2) { animation-delay: 0.25s; } .card.is-in .flow__path:nth-of-type(3) { animation-delay: 0.35s; } .card.is-in .flow__path:nth-of-type(4) { animation-delay: 0.45s; } .card.is-in .flow__path:nth-of-type(5) { animation-delay: 0.8s; }
+@keyframes flowdraw { to { stroke-dashoffset: 0; } }
+.flow__pkt { fill: var(--accent); filter: drop-shadow(0 0 6px var(--accent)); opacity: 0; }
+.card.is-in .flow__pkt { opacity: 1; transition: opacity 0.6s 1.2s; }
+.flow__pkt--fault { fill: #ff7a7a; filter: drop-shadow(0 0 6px #ff7a7a); }
+.flow__node rect, .flow__node path { fill: #0c1118; stroke: rgba(236, 231, 220, 0.18); stroke-width: 1.2; }
+.flow__node text { fill: var(--bone); font-size: 14px; font-weight: 500; text-anchor: middle; }
+.flow__node--trigger rect { fill: color-mix(in srgb, var(--accent) 16%, #0c1118); stroke: var(--accent); }
+.flow__node--decision path { fill: color-mix(in srgb, var(--accent) 10%, #0c1118); stroke: color-mix(in srgb, var(--accent) 70%, transparent); }
+.flow__node--fault rect { stroke: rgba(255, 122, 122, 0.6); fill: rgba(255, 122, 122, 0.08); }
+.flow__node--fault text { fill: #ff9f9f; font-size: 13px; }
+.flow__node { opacity: 0; transform: translateY(6px); }
+.card.is-in .flow__node { animation: pop 0.7s var(--ease) forwards; }
+.card.is-in .flow__node:nth-of-type(2) { animation-delay: 0.15s; } .card.is-in .flow__node:nth-of-type(3) { animation-delay: 0.3s; } .card.is-in .flow__node:nth-of-type(4) { animation-delay: 0.4s; } .card.is-in .flow__node:nth-of-type(5) { animation-delay: 0.5s; } .card.is-in .flow__node:nth-of-type(6) { animation-delay: 0.8s; }
+.flow__label { fill: var(--bone); font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.flow__label--dim { fill: var(--bone-dim); font-family: var(--body); font-size: 12.5px; font-weight: 400; }
+html.no-motion .flow__path, .card.is-in .flow__path { stroke-dashoffset: 0; }
+html.no-motion .flow__node { opacity: 1; transform: none; }
+html.no-motion .flow__pkt { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .flow__path { stroke-dashoffset: 0; } .flow__node { opacity: 1; transform: none; } .flow__pkt { opacity: 1; } }
+
+/* Flow: Salesforce-canvas look */
+.flow__node rect { fill: #10151c; stroke: rgba(236, 231, 220, 0.16); }
+.flow__node text { text-anchor: start; font-size: 13px; font-weight: 600; fill: var(--bone); }
+.flow__node .flow__sub { font-size: 11.5px; font-weight: 400; fill: var(--bone-dim); }
+.flow__node .flow__sub--link { fill: #7fb4ff; font-style: italic; }
+.flow__ico { stroke: none !important; }
+.flow__ico--start { fill: #1f9b86 !important; }
+.flow__ico--update { fill: #ff5d8f !important; }
+.flow__ico--get { fill: #ff5d8f !important; }
+.flow__ico--assign { fill: #ff9a3c !important; }
+.flow__ico--end { fill: #ff6161 !important; }
+.flow__node--fault rect { fill: #d62d3a !important; stroke: none !important; }
+.flow__node--fault text { fill: #fff !important; text-anchor: middle; font-size: 11px; }
+.flow__path { opacity: 0.8; stroke: rgba(236, 231, 220, 0.5); }
+.flow__path--fault { stroke: #ff5b66; stroke-dasharray: 6 6; opacity: 0.9; }
+.flow__pkt { fill: var(--bone); filter: drop-shadow(0 0 6px var(--accent)); }
+.flow__pkt--fault { fill: #ff5b66; filter: drop-shadow(0 0 6px #ff5b66); }

@@ -170,11 +170,59 @@ Then I started building the tools myself.</h2>
           </div>
         </a>
         <a class="card" href="https://github.com/deepakshebani/salesforce-automation-flows" target="_blank" rel="noopener" data-cursor-label="GitHub">
-          <figure class="card__media card__media--fit"><img src="assets/salesforce-featured.png" width="1200" height="627" alt="Salesforce Flows that take admin off a rep's plate" loading="lazy"></figure>
+          <div class="card__chart card__chart--flow" aria-hidden="true">
+            <svg viewBox="8 30 616 322" class="flow">
+              <defs>
+                <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+              </defs>
+              <!-- main path -->
+              <path class="flow__path" d="M130 78 V110"/>
+              <path class="flow__path" d="M130 166 V198"/>
+              <path class="flow__path" d="M130 254 V286" marker-end="url(#fa)"/>
+              <!-- fault paths -->
+              <path class="flow__path flow__path--fault" d="M240 138 H470 V178" marker-end="url(#fa)"/>
+              <path class="flow__path flow__path--fault" d="M240 226 H330 V260 Q330 274 344 274 H420" marker-end="url(#fa)"/>
+              <path class="flow__path flow__path--fault" d="M470 246 V300" marker-end="url(#fa)"/>
+              <!-- packets -->
+              <circle class="flow__pkt" r="4"><animateMotion dur="3.6s" repeatCount="indefinite" path="M130 60 V110 V166 V198 V254 V300"/></circle>
+              <circle class="flow__pkt flow__pkt--fault" r="4"><animateMotion dur="4.2s" begin="1.6s" repeatCount="indefinite" path="M240 138 H470 V178 V246 V300"/></circle>
+              <!-- nodes: left lane -->
+              <g class="flow__node">
+                <rect x="20" y="40" width="220" height="40" rx="8"/><rect class="flow__ico flow__ico--start" x="30" y="50" width="20" height="20" rx="10"/><path d="M38 55 L46 60 L38 65 Z" fill="#06080b"/>
+                <text x="60" y="56">Autolaunched Flow</text><text class="flow__sub" x="60" y="71">Start</text>
+              </g>
+              <g class="flow__node">
+                <rect x="20" y="110" width="220" height="56" rx="8"/><rect class="flow__ico flow__ico--update" x="30" y="126" width="22" height="22" rx="5"/>
+                <text x="62" y="133">Cancel Selected Booking</text><text class="flow__sub" x="62" y="151">Update Records</text>
+              </g>
+              <g class="flow__node">
+                <rect x="20" y="198" width="220" height="56" rx="8"/><rect class="flow__ico flow__ico--get" x="30" y="214" width="22" height="22" rx="5"/>
+                <text x="62" y="221">Get Updated Booking Details</text><text class="flow__sub" x="62" y="239">Get Records</text>
+              </g>
+              <g class="flow__node">
+                <rect x="20" y="290" width="220" height="40" rx="8"/><rect class="flow__ico flow__ico--end" x="30" y="300" width="20" height="20" rx="10"/><rect x="36" y="306" width="8" height="8" rx="1" fill="#06080b"/>
+                <text x="60" y="315">End</text>
+              </g>
+              <!-- fault labels -->
+              <g class="flow__node flow__node--fault"><rect x="340" y="124" width="48" height="20" rx="10"/><text x="364" y="138">Fault</text></g>
+              <g class="flow__node flow__node--fault"><rect x="256" y="252" width="48" height="20" rx="10"/><text x="280" y="266">Fault</text></g>
+              <!-- right lane -->
+              <g class="flow__node">
+                <rect x="360" y="178" width="250" height="68" rx="8"/><rect class="flow__ico flow__ico--assign" x="370" y="194" width="22" height="22" rx="5"/>
+                <text x="402" y="201">Set the Error Message Output</text><text class="flow__sub" x="402" y="219">Assignment</text><text class="flow__sub flow__sub--link" x="402" y="237">+1 connections</text>
+              </g>
+              <g class="flow__node">
+                <rect x="360" y="300" width="220" height="40" rx="8"/><rect class="flow__ico flow__ico--end" x="370" y="310" width="20" height="20" rx="10"/><rect x="376" y="316" width="8" height="8" rx="1" fill="#06080b"/>
+                <text x="400" y="325">End</text>
+              </g>
+              <text class="flow__label" x="360" y="56">Booking Cancellation Flow</text>
+              <text class="flow__label flow__label--dim" x="360" y="76">with error handling, as built in Flow Builder</text>
+            </svg>
+          </div>
           <div class="card__body">
             <p class="card__stat"><strong>Open</strong><span>source on GitHub</span></p>
             <h3>Salesforce Automation Flows</h3>
-            <p>Flows that handle cancellations, follow-ups and status updates on their own, with fault paths for when something breaks.</p>
+            <p>An autolaunched Flow that cancels a booking, returns the updated record, and sends any error down a fault path with a clear message. Diagram as built in Flow Builder; full repo on GitHub.</p>
             <ul class="tags"><li>Salesforce Flow Builder</li><li>Agentforce</li><li>CRM design</li></ul>
           </div>
         </a>
