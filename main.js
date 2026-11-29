@@ -522,11 +522,11 @@
     const io = new IntersectionObserver((e) => { e.forEach((x) => { if (x.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); } }); }, { threshold: 0.25 });
     io.observe(v);
   }
-  /* Hero film: a smoke loop behind the globe. Desktop only, fetched after the page has loaded, so it never slows first paint. */
+  /* Hero film: a smoke loop behind the globe. Fetched after the page has loaded, so it never slows first paint. */
   function initHeroFilm() {
     const film = document.querySelector("[data-hero-film]");
     const v = film && film.querySelector("video");
-    if (!v || coarse || window.innerWidth <= 760) return;
+    if (!v) return;
     if (navigator.connection && navigator.connection.saveData) return;
     const start = () => setTimeout(() => {
       v.src = v.dataset.src;
