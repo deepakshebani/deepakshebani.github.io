@@ -245,10 +245,42 @@
 
   /* ---------- hero parallax on scroll ---------- */
   function initHeroScroll() {
-    gsap.to(".hero__content", { yPercent: -12, autoAlpha: 0.15, ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1 } });
     gsap.to("#globe, .hero__glow", { yPercent: 18, ease: "none",
       scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1.2 } });
+    initNameTravel();
+  }
+  /* The big hero name shrinks into the top bar as the page scrolls; the top-bar name stays hidden until it lands. */
+  function initNameTravel() {
+    const h = document.querySelector(".hero__name"), top = document.querySelector(".topbar__name"), content = document.querySelector(".hero__content");
+    if (!h || !top) return;
+    const lines = h.querySelectorAll(".hero__line"), l2 = lines[1], w1 = h.querySelector(".hero__word");
+    h.style.transformOrigin = "0 0";
+    let m = null, last = -1;
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    const measure = () => {
+      h.style.transform = ""; if (l2) l2.style.transform = "";
+      const sy = window.scrollY, hr = h.getBoundingClientRect(), tr = top.getBoundingClientRect();
+      const fs = parseFloat(getComputedStyle(h).fontSize), s = parseFloat(getComputedStyle(top).fontSize) / fs;
+      const lineH = l2 ? l2.getBoundingClientRect().top - lines[0].getBoundingClientRect().top : hr.height;
+      m = { s, D: Math.max(60, hr.top + sy - tr.top), dx: tr.left - hr.left, dy: (tr.height - lineH * s) / 2,
+        l2x: w1 ? w1.getBoundingClientRect().width + fs * 0.22 : 0, l2y: -lineH, heroH: document.querySelector(".hero").offsetHeight };
+      last = -1;
+    };
+    const update = () => {
+      const sy = window.scrollY; if (sy === last || !m) return; last = sy;
+      const p = clamp01(sy / m.D), e = p * p * (3 - 2 * p), swap = clamp01((p - 0.9) / 0.1);
+      h.style.transform = `translate3d(${m.dx * e}px, ${m.dy * e}px, 0) scale(${1 + (m.s - 1) * e})`;
+      const ex = clamp01(e / 0.5), ey = clamp01((e - 0.5) / 0.5);
+      if (l2) l2.style.transform = `translate3d(${m.l2x * ex * (2 - ex)}px, ${m.l2y * ey * ey * (3 - 2 * ey)}px, 0)`;
+      h.style.opacity = String(1 - swap);
+      top.style.opacity = String(swap); top.style.visibility = swap > 0 ? "visible" : "hidden";
+      content.style.setProperty("--hf", String(1 - 0.9 * clamp01(sy / (m.heroH * 0.7))));
+    };
+    measure(); update();
+    window.addEventListener("resize", () => { measure(); update(); });
+    window.addEventListener("load", () => { measure(); update(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); update(); });
+    gsap.ticker.add(update);
   }
 
   /* ---------- dashboards: horizontal strip with arrows + drag ---------- */

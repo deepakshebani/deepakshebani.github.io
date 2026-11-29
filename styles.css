@@ -910,3 +910,14 @@ html.no-motion .hero__film { display: none; }
 .hq__switch button.is-active { background: var(--accent); border-color: var(--accent); color: var(--ink); }
 .hq__text:not([hidden]), .hq__video:not([hidden]) { animation: demoin 0.6s var(--ease); }
 html.no-motion .hq__text, html.no-motion .hq__video { animation: none; }
+
+/* Name travel: big hero name lands in the top bar on scroll */
+html.has-motion .topbar__name { visibility: hidden; opacity: 0; }
+.hero__name { will-change: transform, opacity; position: relative; z-index: 2; }
+.hero__content > :not(.hero__name) { opacity: var(--hf, 1); }
+.hero__line { will-change: transform; }
+/* Phone: hero text starts near the top instead of the bottom of the screen */
+@media (max-width: 760px) {
+  .hero { align-items: start; min-height: 0; padding-top: 104px; padding-bottom: 56px; }
+  .hero__globe, .hero__globe-fallback { top: 28%; right: -38vw; }
+}
