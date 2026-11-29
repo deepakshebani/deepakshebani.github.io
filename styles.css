@@ -897,3 +897,7 @@ html.no-motion .hero__film { display: none; }
   .card__chart--n8n { min-height: 0; aspect-ratio: auto !important; }
   .card__chart--n8n .n8n { height: auto; aspect-ratio: 640 / 360; }
 }
+
+/* Text masks: room on every side so tight letter-spacing never clips a glyph (the "s" in Dashboards) */
+.motion-line-mask, .motion-word-mask { padding: 0.06em 0.09em 0.16em 0.04em; margin: -0.06em -0.09em -0.16em -0.04em; }
+.hero__line { padding: 0.04em 0.06em 0.1em 0.03em; margin: -0.04em -0.06em -0.04em -0.03em; }
