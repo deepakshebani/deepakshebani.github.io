@@ -447,22 +447,22 @@
       const id = ++run;
       while (id === run) {
         show(-1); brief.textContent = ""; brief.classList.add("is-typing");
-        await wait(380);
+        await wait(200);
         const set = SETS[setIx % SETS.length]; setIx += 1; text = set[0];
         imgs.forEach((im, i) => { const src = "assets/ads/" + set[i + 1] + ".jpg"; if (im.getAttribute("src") !== src) { im.loading = "eager"; im.src = src; } });
         pos = ["r", "l", "c"]; place();
         while (!on && id === run) await wait(300);
         show(0);
         const per = Math.ceil(text.length / 4);
-        for (let i = 1; i <= text.length && id === run; i += 1) { brief.textContent = text.slice(0, i); if (i % per === 0 && i / per <= 3) show(i / per); await wait(13); }
+        for (let i = 1; i <= text.length && id === run; i += 1) { brief.textContent = text.slice(0, i); if (i % per === 0 && i / per <= 3) show(i / per); await wait(9); }
         brief.classList.remove("is-typing");
         if (id !== run) return;
         show(3); await wait(220);
         await Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : null)));
-        show(4); await wait(750);
-        show(5); await wait(450);
-        turn(); await wait(1050); turn(); await wait(1050); turn(); await wait(700);
-        show(6); await wait(2300);
+        show(4); await wait(520);
+        show(5); await wait(260);
+        turn(); await wait(620); turn(); await wait(620); turn(); await wait(450);
+        show(6); await wait(1500);
       }
     }
     new IntersectionObserver((e) => { on = e[0].isIntersecting; }, { threshold: 0.3 }).observe(root);
