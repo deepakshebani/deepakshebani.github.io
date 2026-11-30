@@ -1126,3 +1126,36 @@ html.no-motion .dslogo__3d { animation: none !important; }
 html.has-motion .dslogo:not(.is-in) .dslogo__d { stroke-dashoffset: 1; }
 .dslogo.is-in .dslogo__d { animation: ds-draw 0.7s var(--ease) both; }
 @keyframes ds-pop { 40% { transform: translate(-34px, 0) scale(1.07); } }
+
+/* DS logo v3: the glass serif render. Black drops out with screen blending; hue follows the accent. */
+.dslogo { width: 58px; height: 58px; top: 2px; left: calc(var(--gutter) - 10px); perspective: 420px; mix-blend-mode: screen; --hue: 0deg; }
+.dslogo__3d { transform: rotateY(calc(var(--tx, 0) * 40deg)) rotateX(calc(var(--ty, 0) * -30deg)); }
+.dslogo__3d img { width: 100%; height: 100%; display: block; border-radius: 50%; filter: hue-rotate(var(--hue)) saturate(1.25) brightness(1.2) contrast(1.08); transition: filter 1.1s var(--ease); -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent 100%); mask-image: radial-gradient(closest-side, #000 82%, transparent 100%); }
+.dslogo__shine { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.5) 50%, transparent 60%) -160% 0 / 260% 100% no-repeat; opacity: 0.9; }
+.dslogo.is-in .dslogo__shine, .dslogo.is-spin .dslogo__shine { animation: ds-shine 1.2s 0.5s var(--ease) both; }
+.dslogo:hover .dslogo__3d img { filter: hue-rotate(var(--hue)) saturate(1.5) brightness(1.5) contrast(1.08); }
+@keyframes ds-shine { from { background-position: -160% 0; } to { background-position: 260% 0; } }
+@keyframes ds-spin { from { transform: rotateY(-360deg) scale(0.6); opacity: 0; } 30% { opacity: 1; } to { transform: rotateY(0deg) scale(1); opacity: 1; } }
+@keyframes ds-sway { from { transform: rotateY(-22deg) rotateX(8deg); } to { transform: rotateY(22deg) rotateX(-6deg); } }
+.topbar { padding-left: calc(var(--gutter) + 56px); }
+@media (max-width: 760px) { .dslogo { width: 50px; height: 50px; top: 5px; left: calc(var(--gutter) - 8px); } .topbar { padding-left: calc(var(--gutter) + 48px); } }
+
+/* DS logo v4: handwriting reveal. A mask stroke "writes" the D then the S; a light pen leads it. */
+.dslogo__3d svg { position: static; display: block; width: 100%; height: 100%; transform: none; overflow: visible; border-radius: 50%;
+  filter: hue-rotate(var(--hue)) saturate(1.25) brightness(1.2) contrast(1.08); transition: filter 1.1s var(--ease); }
+.dslogo:hover .dslogo__3d svg { filter: hue-rotate(var(--hue)) saturate(1.5) brightness(1.5) contrast(1.08); }
+.dslogo__w { fill: none; stroke: #fff; stroke-width: 80; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.dslogo__pen { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.07 1; stroke-dashoffset: 0.07; opacity: 0; filter: drop-shadow(0 0 6px #7ff) drop-shadow(0 0 14px #3dc); }
+html.has-motion .dslogo:not(.is-in) .dslogo__all { opacity: 0; }
+.dslogo.is-in .dslogo__3d { animation: none; }
+.dslogo.is-in .dslogo__all { animation: ds-all 2.05s linear both; }
+.dslogo.is-in .dslogo__w--1 { animation: ds-draw 0.32s 0.05s ease-in both; }
+.dslogo.is-in .dslogo__w--2 { animation: ds-draw 0.5s 0.37s ease-in-out both; }
+.dslogo.is-in .dslogo__w--3 { animation: ds-draw 0.8s 0.92s ease-in-out both; }
+.dslogo.is-in .dslogo__pen--1 { animation: ds-pen 0.32s 0.05s ease-in both; }
+.dslogo.is-in .dslogo__pen--2 { animation: ds-pen 0.5s 0.37s ease-in-out both; }
+.dslogo.is-in .dslogo__pen--3 { animation: ds-pen 0.8s 0.92s ease-in-out both; }
+.dslogo.is-in .dslogo__shine { animation: ds-shine 1.1s 1.75s var(--ease) both; }
+@keyframes ds-all { 0%, 88% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes ds-pen { 0% { stroke-dashoffset: 0.07; opacity: 1; } 95% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+html.no-motion .dslogo__all { opacity: 1; } html.no-motion .dslogo__pen { display: none; }

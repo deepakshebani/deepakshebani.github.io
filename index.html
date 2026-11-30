@@ -12,7 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="preload" as="image" href="assets/logo-ds.jpg">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -28,21 +29,12 @@
 <a class="skip" href="#pillars">Skip to the work</a>
 <a class="dslogo" href="#top" aria-label="Deepak Shebani, back to top" data-dslogo>
   <span class="dslogo__3d">
-  <svg viewBox="0 0 512 512" aria-hidden="true">
-    <defs>
-      <linearGradient id="ds-up" gradientUnits="userSpaceOnUse" x1="300" y1="100" x2="360" y2="262"><stop offset="0" style="stop-color: color-mix(in srgb, var(--accent) 60%, #fff)"/><stop offset="1" style="stop-color: color-mix(in srgb, var(--accent) 64%, #000)"/></linearGradient>
-      <linearGradient id="ds-lo" gradientUnits="userSpaceOnUse" x1="318" y1="250" x2="400" y2="410"><stop offset="0" style="stop-color: color-mix(in srgb, var(--accent) 44%, #000)"/><stop offset="0.28" style="stop-color: var(--accent)"/><stop offset="1" style="stop-color: color-mix(in srgb, var(--accent) 55%, #fff)"/></linearGradient>
-    </defs>
-    <g class="dslogo__mark" transform="translate(-34 0)">
-      <path class="dslogo__d" pathLength="1" d="M116 396 V116 H192 A140 140 0 0 1 192 396 Z"/>
-      <g transform="translate(46 0)">
-        <path class="dslogo__s dslogo__s--gap dslogo__s--up" pathLength="1" d="M420 180 A68 68 0 0 0 352 112 H336 A72 72 0 0 0 336 256 H352"/>
-        <path class="dslogo__s dslogo__s--gap dslogo__s--lo" pathLength="1" d="M336 256 H352 A72 72 0 0 1 352 400 H336 A68 68 0 0 1 268 332"/>
-        <path class="dslogo__s dslogo__s--up" pathLength="1" stroke="url(#ds-up)" d="M420 180 A68 68 0 0 0 352 112 H336 A72 72 0 0 0 336 256 H352"/>
-        <path class="dslogo__s dslogo__s--lo" pathLength="1" stroke="url(#ds-lo)" d="M336 256 H352 A72 72 0 0 1 352 400 H336 A68 68 0 0 1 268 332"/>
-      </g>
-    </g>
-  </svg>
+    <svg viewBox="0 0 320 320" aria-hidden="true">
+      <defs><mask id="ds-write" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320"><rect class="dslogo__all" width="320" height="320" fill="#fff"/><path class="dslogo__w dslogo__w--1" pathLength="1" d="M80 28 V252"/><path class="dslogo__w dslogo__w--2" pathLength="1" d="M40 40 H140 C235 40 240 244 140 244 H36"/><path class="dslogo__w dslogo__w--3" pathLength="1" d="M286 70 C262 44 150 40 146 112 C143 170 286 160 282 226 C278 296 150 300 112 244"/></mask></defs>
+      <image href="assets/logo-ds.jpg" width="320" height="320" mask="url(#ds-write)"/>
+      <path class="dslogo__pen dslogo__pen--1" pathLength="1" d="M80 28 V252"/><path class="dslogo__pen dslogo__pen--2" pathLength="1" d="M40 40 H140 C235 40 240 244 140 244 H36"/><path class="dslogo__pen dslogo__pen--3" pathLength="1" d="M286 70 C262 44 150 40 146 112 C143 170 286 160 282 226 C278 296 150 300 112 244"/>
+    </svg>
+    <i class="dslogo__shine"></i>
   </span>
 </a>
 <header class="topbar">

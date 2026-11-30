@@ -233,9 +233,13 @@
   /* ---------- pillar accent follows the chapter in view ---------- */
   /* Accent colour goes on the few elements that read it, never on <html>: a root change restyles the whole page and drops frames. */
   let accentEls = null, heroAccent = null;
+  const LOGO_HUE = { "#37d6c3": 0, "#f2b544": -128, "#b79cff": 86, "#ff8f6b": -152, "#9ef0a8": -44 };
   function setAccent(color) {
     if (!accentEls) accentEls = Array.from(document.querySelectorAll(".hero, .topbar, .progress, .cursor, .menu, .dslogo"));
     accentEls.forEach((el) => el.style.setProperty("--accent", color));
+    /* the glass logo is teal in the source image: turn its hue to the accent */
+    const logo = document.querySelector("[data-dslogo]");
+    if (logo) logo.style.setProperty("--hue", (LOGO_HUE[color] || 0) + "deg");
   }
   function initPillarAccent() {
     gsap.utils.toArray("[data-pillar-section]").forEach((sec) => {
@@ -484,19 +488,12 @@
   function initLogo() {
     const el = document.querySelector("[data-dslogo]");
     if (!el) return;
-    const box = el.querySelector(".dslogo__3d"), front = box.querySelector("svg");
-    const DEPTH = 9;
-    for (let i = 1; i <= DEPTH; i += 1) {
-      const side = front.cloneNode(true);
-      side.classList.add("dslogo__side"); side.style.setProperty("--i", i);
-      side.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
-      box.insertBefore(side, front);
-    }
+    const box = el.querySelector(".dslogo__3d");
     if (html.classList.contains("no-motion")) return;
     const play = () => { el.classList.remove("is-in"); void el.getBoundingClientRect(); el.classList.add("is-in"); };
     const when = () => (html.classList.contains("loaded") ? play() : setTimeout(when, 200));
     when();
-    el.addEventListener("pointerenter", () => { el.classList.remove("is-spin"); void el.getBoundingClientRect(); el.classList.add("is-spin"); });
+    el.addEventListener("pointerenter", play);
     if (coarse) { el.classList.add("is-idle"); return; }
     let raf = 0, tx = 0, ty = 0;
     window.addEventListener("pointermove", (e) => {
