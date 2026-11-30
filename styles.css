@@ -1159,3 +1159,102 @@ html.has-motion .dslogo:not(.is-in) .dslogo__all { opacity: 0; }
 @keyframes ds-all { 0%, 88% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes ds-pen { 0% { stroke-dashoffset: 0.07; opacity: 1; } 95% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
 html.no-motion .dslogo__all { opacity: 1; } html.no-motion .dslogo__pen { display: none; }
+
+/* Load-in: a big DS is written in the middle of the screen, then flies to the corner logo */
+.preloader__word { display: none; }
+.preloader { background: radial-gradient(42% 38% at 50% 44%, #0b1a1c 0%, var(--ink) 70%); }
+.plogo { position: fixed; left: 0; right: 0; top: 0; bottom: 12vh; margin: auto; width: min(52vw, 280px); height: min(52vw, 280px); z-index: 400; pointer-events: none; mix-blend-mode: screen; will-change: transform; animation: plogo-bye 0.5s 7s forwards; }
+.plogo::before { content: ""; position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(55, 214, 195, 0.22), transparent 70%); animation: plogo-glow 1.4s ease-out both; }
+.plogo svg { position: relative; width: 100%; height: 100%; display: block; overflow: visible; filter: saturate(1.25) brightness(1.2) contrast(1.08); }
+.plogo__w { fill: none; stroke: #fff; stroke-width: 80; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.plogo__pen { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0.07 1; stroke-dashoffset: 0.07; opacity: 0; filter: drop-shadow(0 0 6px #7ff) drop-shadow(0 0 16px #3dc); }
+.plogo__all { animation: ds-all 1.5s linear both; }
+.plogo__w--1 { animation: ds-draw 0.25s 0.12s ease-in both; }
+.plogo__w--2 { animation: ds-draw 0.4s 0.37s ease-in-out both; }
+.plogo__w--3 { animation: ds-draw 0.6s 0.8s ease-in-out both; }
+.plogo__pen--1 { animation: ds-pen 0.25s 0.12s ease-in both; }
+.plogo__pen--2 { animation: ds-pen 0.4s 0.37s ease-in-out both; }
+.plogo__pen--3 { animation: ds-pen 0.6s 0.8s ease-in-out both; }
+@keyframes plogo-glow { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes plogo-bye { to { opacity: 0; visibility: hidden; } }
+html.no-motion .plogo { display: none; }
+html.has-motion .dslogo.is-ready:not(.is-in) .dslogo__all { opacity: 1; }
+.plogo { z-index: 10001; }
+/* placement: big logo dead centre with the loading line just under it; corner logo centred on the top bar's text line, also when the bar shrinks */
+.plogo { bottom: 0; }
+.preloader__bar { transform: translateY(calc(min(26vw, 140px) + 26px)); }
+.dslogo { top: -1px; }
+html:has(.topbar.is-scrolled) .dslogo { top: -7px; }
+@media (max-width: 760px) { .dslogo { top: 3px; } html:has(.topbar.is-scrolled) .dslogo { top: -3px; } }
+.dslogo { top: 9px; }
+html:has(.topbar.is-scrolled) .dslogo { top: 3px; }
+@media (max-width: 760px) { .dslogo { top: 13px; } html:has(.topbar.is-scrolled) .dslogo { top: 7px; } }
+
+/* Writing motion v2: the pen follows each letter's centre line. D stem, D bowl, a short lift, then the S in one stroke. */
+.plogo__w, .dslogo__w { stroke-width: 50; }
+.plogo__pen, .dslogo__pen { stroke-dasharray: 0.1 1; stroke-dashoffset: 0.1; }
+.plogo__all { animation: ds-all2 2.05s linear both; }
+.plogo__w--1 { animation: ds-draw 0.3s 0.15s cubic-bezier(0.5, 0, 0.9, 0.7) both; }
+.plogo__w--2 { animation: ds-draw 0.5s 0.45s cubic-bezier(0.35, 0, 0.3, 1) both; }
+.plogo__w--3 { animation: ds-draw 0.8s 1.08s cubic-bezier(0.45, 0, 0.25, 1) both; }
+.plogo__pen--1 { animation: ds-pen2 0.3s 0.15s cubic-bezier(0.5, 0, 0.9, 0.7) both; }
+.plogo__pen--2 { animation: ds-pen2 0.5s 0.45s cubic-bezier(0.35, 0, 0.3, 1) both; }
+.plogo__pen--3 { animation: ds-pen2 0.8s 1.08s cubic-bezier(0.45, 0, 0.25, 1) both; }
+.plogo svg { animation: plogo-pop 0.5s 1.82s var(--ease) both; }
+.plogo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; mix-blend-mode: screen; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%) -160% 0 / 260% 100% no-repeat; animation: ds-shine 0.7s 1.75s var(--ease) both; }
+.dslogo.is-in .dslogo__all { animation: ds-all2 2.05s linear both; }
+.dslogo.is-in .dslogo__w--1 { animation: ds-draw 0.3s 0.05s cubic-bezier(0.5, 0, 0.9, 0.7) both; }
+.dslogo.is-in .dslogo__w--2 { animation: ds-draw 0.5s 0.35s cubic-bezier(0.35, 0, 0.3, 1) both; }
+.dslogo.is-in .dslogo__w--3 { animation: ds-draw 0.8s 0.98s cubic-bezier(0.45, 0, 0.25, 1) both; }
+.dslogo.is-in .dslogo__pen--1 { animation: ds-pen2 0.3s 0.05s cubic-bezier(0.5, 0, 0.9, 0.7) both; }
+.dslogo.is-in .dslogo__pen--2 { animation: ds-pen2 0.5s 0.35s cubic-bezier(0.35, 0, 0.3, 1) both; }
+.dslogo.is-in .dslogo__pen--3 { animation: ds-pen2 0.8s 0.98s cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes ds-all2 { 0%, 84% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes ds-pen2 { 0% { stroke-dashoffset: 0.1; opacity: 0; } 12% { opacity: 1; } 90% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes plogo-pop { 0% { transform: scale(1); } 45% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+/* Crazy motion: electric flicker while writing, then a burst (rings, sparks, flash) and a fast 3D spin before the flight */
+.plogo { perspective: 900px; }
+.plogo svg { animation: plogo-flicker 1.75s 0.1s steps(1, end) both, plogo-spin 0.68s 1.86s cubic-bezier(0.3, 0.9, 0.3, 1) both; transform-style: preserve-3d; }
+.plogo__ring { position: absolute; inset: 8%; border-radius: 50%; border: 2px solid #5ff0de; box-shadow: 0 0 24px #37d6c3, inset 0 0 24px rgba(55, 214, 195, 0.5); opacity: 0; transform: scale(0.2); animation: plogo-ring 0.85s 1.84s cubic-bezier(0.1, 0.7, 0.2, 1) both; }
+.plogo__ring--2 { border-color: #b6f7bd; animation-delay: 1.98s; animation-duration: 1s; }
+.plogo__flash { position: absolute; inset: -60%; border-radius: 50%; background: radial-gradient(closest-side, rgba(190, 255, 245, 0.85), rgba(55, 214, 195, 0.25) 35%, transparent 70%); opacity: 0; animation: plogo-flash 0.5s 1.82s ease-out both; }
+.plogo__spark { position: absolute; left: 50%; top: 50%; width: 3px; height: 16px; margin: -8px 0 0 -1.5px; border-radius: 2px; background: linear-gradient(#fff, #37d6c3); box-shadow: 0 0 8px #5ff0de; opacity: 0; transform: rotate(var(--a)) translateY(-30px) scale(var(--s));
+  animation: plogo-spark 0.75s calc(1.84s + var(--t)) cubic-bezier(0.1, 0.8, 0.2, 1) both; }
+.plogo.is-flying .plogo__ring, .plogo.is-flying .plogo__flash, .plogo.is-flying .plogo__spark, .plogo.is-flying::before { display: none; }
+.plogo.is-flying svg { animation: none; filter: saturate(1.4) brightness(1.5) contrast(1.08) drop-shadow(0 0 18px #37d6c3); }
+@keyframes plogo-flicker { 0% { filter: saturate(1.25) brightness(2.2) contrast(1.1); } 6% { filter: saturate(1.25) brightness(0.8); } 12% { filter: saturate(1.25) brightness(1.9); } 20% { filter: saturate(1.25) brightness(1.1); } 48% { filter: saturate(1.25) brightness(1.8); } 54% { filter: saturate(1.25) brightness(1.05); } 80% { filter: saturate(1.25) brightness(1.7); } 86%, 100% { filter: saturate(1.25) brightness(1.2) contrast(1.08); } }
+@keyframes plogo-spin { 0% { transform: rotateY(0deg) scale(1); } 45% { transform: rotateY(200deg) scale(1.32); } 100% { transform: rotateY(360deg) scale(1); } }
+@keyframes plogo-ring { 0% { opacity: 1; transform: scale(0.2); border-width: 6px; } 100% { opacity: 0; transform: scale(3.4); border-width: 1px; } }
+@keyframes plogo-flash { 0% { opacity: 0; transform: scale(0.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.2); } }
+@keyframes plogo-spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-30px) scale(var(--s)); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(0.2); } }
+
+/* Intro fixes: nothing shows before its cue; no square edge on the spinning logo */
+.plogo__ring, .plogo__spark { animation-fill-mode: forwards; }
+.plogo svg { -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); }
+/* Smoke at the entry: the hero's own smoke clip, tinted teal, plus soft puffs that roll out from behind the logo */
+.preloader__smoke { position: absolute; inset: 0; overflow: hidden; pointer-events: none; isolation: isolate; -webkit-mask-image: radial-gradient(60% 55% at 50% 50%, #000 20%, transparent 78%); mask-image: radial-gradient(60% 55% at 50% 50%, #000 20%, transparent 78%); }
+.preloader__smoke video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: smoke-in 1.2s 0.15s ease-out forwards; }
+.preloader__smoke::after { content: ""; position: absolute; inset: 0; background: #37d6c3; mix-blend-mode: multiply; }
+.puff { position: absolute; left: 50%; top: 50%; width: min(70vw, 520px); aspect-ratio: 1; margin: calc(min(70vw, 520px) / -2) 0 0 calc(min(70vw, 520px) / -2); border-radius: 50%; background: radial-gradient(closest-side, rgba(200, 255, 245, 0.5), rgba(120, 220, 205, 0.2) 45%, transparent 72%); filter: blur(26px); opacity: 0; animation: puff 2.2s 0.05s ease-out forwards; }
+.puff--2 { animation-delay: 0.3s; --px: -34%; --py: 12%; }
+.puff--3 { animation-delay: 0.6s; --px: 30%; --py: -14%; }
+@keyframes smoke-in { to { opacity: 0.85; } }
+@keyframes puff { 0% { opacity: 0; transform: translate(0, 6%) scale(0.25); } 30% { opacity: 0.9; } 100% { opacity: 0; transform: translate(var(--px, 8%), var(--py, -18%)) scale(1.9) rotate(40deg); } }
+html.no-motion .preloader__smoke { display: none; }
+
+/* Cinematic finish: slow push-in on the smoke, a vignette, and a wide lens streak when the logo ignites */
+.preloader::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(75% 70% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.7) 100%); }
+.preloader__smoke { animation: smoke-push 3.2s ease-out both; }
+.preloader__smoke video { filter: contrast(1.35) brightness(1.25); }
+.preloader__bar { position: relative; z-index: 2; }
+.plogo__flare { position: absolute; left: 50%; top: 50%; width: 260vw; height: 3px; margin: -1.5px 0 0 -130vw; border-radius: 3px; opacity: 0; background: linear-gradient(90deg, transparent, rgba(95, 240, 222, 0.0) 30%, #dffff9 50%, rgba(95, 240, 222, 0.0) 70%, transparent); box-shadow: 0 0 22px 4px rgba(55, 214, 195, 0.7); animation: plogo-flare 0.9s 1.8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
+.plogo.is-flying .plogo__flare { display: none; }
+@keyframes smoke-push { from { transform: scale(1.0); } to { transform: scale(1.14); } }
+@keyframes plogo-flare { 0% { opacity: 0; transform: scaleX(0.05); } 18% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1.15); } }
+/* smoke swirls around the logo, never over it: a clear dark core in the middle */
+.preloader__smoke { -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0, transparent min(14vw, 96px), #000 min(40vw, 300px), #000 44%, transparent 76%); mask-image: radial-gradient(circle at 50% 50%, transparent 0, transparent min(14vw, 96px), #000 min(40vw, 300px), #000 44%, transparent 76%); }
+@keyframes smoke-in { to { opacity: 0.62; } }
+.puff { background: radial-gradient(closest-side, rgba(200, 255, 245, 0.28), rgba(120, 220, 205, 0.12) 45%, transparent 72%); }
+/* movie-scene framing: letterbox bars over the intro */
+.preloader::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(180deg, #000 0, #000 11vh, transparent 11vh, transparent calc(100% - 11vh), #000 calc(100% - 11vh), #000 100%); }

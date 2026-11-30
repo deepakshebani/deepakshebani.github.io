@@ -91,18 +91,26 @@
     gsap.set(rollWords, { yPercent: 110 });
     if (lenis) lenis.stop();
 
+    /* The big DS is written by CSS from the first paint; here it flies to its corner spot and hands over to the small logo. */
+    const plogo = document.querySelector("[data-plogo]"), corner = document.querySelector("[data-dslogo]");
+    const handoff = () => { if (corner) corner.classList.add("is-ready"); if (plogo && plogo.isConnected) plogo.remove(); };
+    const fly = () => {
+      if (!plogo || !corner) return handoff();
+      const a = plogo.getBoundingClientRect(), b = corner.getBoundingClientRect();
+      plogo.classList.add("is-flying");
+      gsap.to(plogo, { x: b.left + b.width / 2 - (a.left + a.width / 2), y: b.top + b.height / 2 - (a.top + a.height / 2), scale: b.width / a.width, rotation: -360, duration: 0.9, ease: "power4.inOut", onComplete: handoff });
+    };
     const tl = gsap.timeline({
-      onComplete: () => { loader.remove(); html.classList.add("loaded"); if (lenis) lenis.start(); ScrollTrigger.refresh(); },
+      onComplete: () => { loader.remove(); html.classList.add("loaded"); if (lenis) lenis.start(); ScrollTrigger.refresh(); setTimeout(handoff, 900); },
     });
-    tl.to(word, { opacity: 1, duration: 0.5 }, 0)
-      .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 0.1)
-      .to(word, { opacity: 0, y: -12, duration: 0.35 }, 0.95)
-      .to(loader, { yPercent: -100, duration: 0.85, ease: "power4.inOut" }, 1.1)
-      .to(heroWords, { yPercent: 0, rotateZ: 0, filter: "blur(0px)", duration: 1.1, ease: "power4.out", stagger: 0.035 }, 1.3)
-      .add(() => { startRoll(); }, 1.9);
+    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 1.75, ease: "power2.inOut" }, 0.1)
+      .add(fly, 2.5)
+      .to(loader, { yPercent: -100, duration: 0.85, ease: "power4.inOut" }, 2.55)
+      .to(heroWords, { yPercent: 0, rotateZ: 0, filter: "blur(0px)", duration: 1.1, ease: "power4.out", stagger: 0.035 }, 2.75)
+      .add(() => { startRoll(); }, 3.35);
 
-    /* Hard stop: whatever happens, the page is visible after 4 s */
-    setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); } }, 4000);
+    /* Hard stop: whatever happens, the page is visible after 4.5 s */
+    setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); handoff(); } }, 5600);
   }
 
   function startRoll() {
@@ -491,8 +499,6 @@
     const box = el.querySelector(".dslogo__3d");
     if (html.classList.contains("no-motion")) return;
     const play = () => { el.classList.remove("is-in"); void el.getBoundingClientRect(); el.classList.add("is-in"); };
-    const when = () => (html.classList.contains("loaded") ? play() : setTimeout(when, 200));
-    when();
     el.addEventListener("pointerenter", play);
     if (coarse) { el.classList.add("is-idle"); return; }
     let raf = 0, tx = 0, ty = 0;
