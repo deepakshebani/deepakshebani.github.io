@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#06080b"/><circle cx="32" cy="32" r="18" fill="none" stroke="#37d6c3" stroke-width="3"/><ellipse cx="32" cy="32" rx="8" ry="18" fill="none" stroke="#37d6c3" stroke-width="2"/><path d="M14 32h36" stroke="#37d6c3" stroke-width="2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="up" gradientUnits="userSpaceOnUse" x1="300" y1="100" x2="360" y2="262"><stop offset="0" stop-color="#9ef0a8"/><stop offset="1" stop-color="#1c9a8d"/></linearGradient>
+    <linearGradient id="lo" gradientUnits="userSpaceOnUse" x1="318" y1="250" x2="400" y2="410"><stop offset="0" stop-color="#0f6f66"/><stop offset="0.28" stop-color="#37d6c3"/><stop offset="1" stop-color="#b6f7bd"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#06080b"/>
+  <g transform="translate(-34 0)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M116 396 V116 H192 A140 140 0 0 1 192 396 Z" stroke="#ece7dc" stroke-width="54"/>
+    <g transform="translate(46 0)">
+      <path stroke="#06080b" stroke-width="80" d="M420 180 A68 68 0 0 0 352 112 H336 A72 72 0 0 0 336 256 H352"/><path stroke="#06080b" stroke-width="80" d="M336 256 H352 A72 72 0 0 1 352 400 H336 A68 68 0 0 1 268 332"/>
+      <path stroke="url(#up)" stroke-width="52" d="M420 180 A68 68 0 0 0 352 112 H336 A72 72 0 0 0 336 256 H352"/>
+      <path stroke="url(#lo)" stroke-width="52" d="M336 256 H352 A72 72 0 0 1 352 400 H336 A68 68 0 0 1 268 332"/>
+    </g>
+  </g>
+</svg>

@@ -28,6 +28,7 @@
     initGallery();
     initHqVideo();
     initApprove();
+    initLogo();
     initAdgen();
     initDemos();
     initMenu();
@@ -113,7 +114,9 @@
       const el = words[idx], key = el.dataset.pillar;
       gsap.fromTo(el, { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "power4.out" });
       wrap.style.color = ACCENT[key];
-      setAccent(ACCENT[key]);
+      heroAccent = ACCENT[key];
+      /* only while the hero is on screen: further down, the section owns the accent */
+      if (window.scrollY < window.innerHeight * 0.55) setAccent(ACCENT[key]);
       if (glow) glow.style.background = `radial-gradient(circle, color-mix(in srgb, ${ACCENT[key]} 28%, transparent) 0%, transparent 62%)`;
       if (window.Globe) window.Globe.setAccent(ACCENT[key]);
     };
@@ -229,9 +232,9 @@
 
   /* ---------- pillar accent follows the chapter in view ---------- */
   /* Accent colour goes on the few elements that read it, never on <html>: a root change restyles the whole page and drops frames. */
-  let accentEls = null;
+  let accentEls = null, heroAccent = null;
   function setAccent(color) {
-    if (!accentEls) accentEls = Array.from(document.querySelectorAll(".hero, .topbar, .progress, .cursor, .menu"));
+    if (!accentEls) accentEls = Array.from(document.querySelectorAll(".hero, .topbar, .progress, .cursor, .menu, .dslogo"));
     accentEls.forEach((el) => el.style.setProperty("--accent", color));
   }
   function initPillarAccent() {
@@ -476,6 +479,31 @@
       root.addEventListener("pointermove", (e) => { const r = root.getBoundingClientRect(); box.style.setProperty("--tx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); box.style.setProperty("--ty", ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); });
       root.addEventListener("pointerleave", () => { box.style.setProperty("--tx", "0"); box.style.setProperty("--ty", "0"); });
     }
+  }
+  /* DS logo in 3D: the mark is stacked in layers to give it thickness, tilts toward the cursor, spins on load and on hover. Colour follows the page accent. */
+  function initLogo() {
+    const el = document.querySelector("[data-dslogo]");
+    if (!el) return;
+    const box = el.querySelector(".dslogo__3d"), front = box.querySelector("svg");
+    const DEPTH = 9;
+    for (let i = 1; i <= DEPTH; i += 1) {
+      const side = front.cloneNode(true);
+      side.classList.add("dslogo__side"); side.style.setProperty("--i", i);
+      side.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+      box.insertBefore(side, front);
+    }
+    if (html.classList.contains("no-motion")) return;
+    const play = () => { el.classList.remove("is-in"); void el.getBoundingClientRect(); el.classList.add("is-in"); };
+    const when = () => (html.classList.contains("loaded") ? play() : setTimeout(when, 200));
+    when();
+    el.addEventListener("pointerenter", () => { el.classList.remove("is-spin"); void el.getBoundingClientRect(); el.classList.add("is-spin"); });
+    if (coarse) { el.classList.add("is-idle"); return; }
+    let raf = 0, tx = 0, ty = 0;
+    window.addEventListener("pointermove", (e) => {
+      tx = e.clientX / window.innerWidth - 0.5; ty = e.clientY / window.innerHeight - 0.5;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; box.style.setProperty("--tx", tx.toFixed(3)); box.style.setProperty("--ty", ty.toFixed(3)); });
+    }, { passive: true });
+    window.addEventListener("scroll", () => { if (window.scrollY < window.innerHeight * 0.55 && heroAccent) setAccent(heroAccent); }, { passive: true });
   }
   function initApprove() {
     const term = document.querySelector("[data-term]");
@@ -882,6 +910,7 @@
   initHeroFilm();
   initWarmImages();
   initApprove();
+  initLogo();
   initAdgen();
   initDemos();
   initMarquee();
