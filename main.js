@@ -415,59 +415,61 @@
     }
   }
   /* The Approve button on the run log. Bound on both the motion and the no-motion path. */
-  /* AI ads card: a one-line brief types itself, seven steps tick fast, then the ads land in a 3D coverflow that turns through every format. About six seconds per brand. */
+  /* Ads card, cinema cut: a brand title card, then the ads pull into focus over a blurred backdrop of themselves and turn through each format. */
   function initAdgen() {
     const root = document.querySelector("[data-adgen]");
     if (!root) return;
-    const steps = Array.from(root.querySelectorAll(".adgen__rail li")), label = root.querySelector("[data-adgen-label]"), brief = root.querySelector("[data-adgen-brief]");
+    const ticks = Array.from(root.querySelectorAll(".cine__ticks li")), label = root.querySelector("[data-adgen-label]");
+    const brand = root.querySelector("[data-cine-brand]"), goal = root.querySelector("[data-cine-goal]");
     const NAMES = ["Brief", "Brand kit", "Concepts", "Copy per placement", "AI images", "Every size", "QA + export"];
     const SETS = [
-      ["Barking Dog Media. Meta ads. Goal: more booked jobs.", "ad-story", "ad-35", "ad-hero"],
-      ["Slateline Roofing (demo). Goal: free roof checks booked.", "roof-story", "roof-offer", "roof-hero"],
-      ["Brightwall Painters (demo). Goal: fixed-price quotes.", "paint-story", "paint-offer", "paint-hero"],
+      ["Barking Dog Media", "Meta ads. Goal: more booked jobs.", "ad-story", "ad-35", "ad-hero"],
+      ["Slateline Roofing", "Demo brand. Goal: free roof checks booked.", "roof-story", "roof-offer", "roof-hero"],
+      ["Brightwall Painters", "Demo brand. Goal: fixed-price quotes.", "paint-story", "paint-offer", "paint-hero"],
     ];
-    const ads = Array.from(root.querySelectorAll(".adgen__ad")), imgs = ads.map((a) => a.querySelector("img"));
-    const chips = Array.from(root.querySelectorAll(".adgen__sizes span"));
-    /* ads are [story, offer, hero]; chips are [feed (hero), offer, story] */
-    const CHIP = [2, 1, 0];
-    let pos = ["r", "l", "c"];
-    const place = () => ads.forEach((a, i) => { a.dataset.pos = pos[i]; chips[CHIP[i]].classList.toggle("is-cur", pos[i] === "c"); });
-    const turn = () => { pos = pos.map((p) => (p === "c" ? "l" : p === "l" ? "r" : "c")); place(); };
-    let setIx = 0, text = SETS[0][0];
+    const ads = Array.from(root.querySelectorAll(".cine__ad")), imgs = ads.map((a) => a.querySelector("img"));
+    const reel = Array.from(root.querySelectorAll(".cine__reel li")), bgs = Array.from(root.querySelectorAll("[data-cine-bg]"));
+    /* ads are [story, offer, hero]; reel is [feed (hero), offer, story] */
+    const REEL = [2, 1, 0];
+    let pos = ["r", "l", "c"], bgIx = 0, seen = 0;
+    const place = () => {
+      ads.forEach((a, i) => { a.dataset.pos = pos[i]; });
+      const c = pos.indexOf("c");
+      reel.forEach((li, k) => { li.classList.toggle("is-cur", k === REEL[c]); });
+      bgIx = 1 - bgIx; bgs[bgIx].style.backgroundImage = `url("${imgs[c].getAttribute("src")}")`;
+      bgs[bgIx].classList.add("is-on"); bgs[1 - bgIx].classList.remove("is-on");
+    };
+    const turn = () => { pos = pos.map((p) => (p === "c" ? "l" : p === "l" ? "r" : "c")); place(); reel[REEL[pos.indexOf("c")]].classList.add("is-seen"); };
     const show = (s) => {
-      steps.forEach((li, i) => { li.classList.toggle("is-on", i <= s); li.classList.toggle("is-now", i === s); });
-      root.classList.toggle("is-kit", s >= 1); root.classList.toggle("is-gen", s >= 4); root.classList.toggle("is-sized", s >= 5); root.classList.toggle("is-done", s >= 6);
+      ticks.forEach((li, i) => { li.classList.toggle("is-on", i <= s); li.classList.toggle("is-now", i === s); });
+      root.classList.toggle("is-title", s >= 0 && s < 4); root.classList.toggle("is-gen", s >= 4); root.classList.toggle("is-sized", s >= 5); root.classList.toggle("is-done", s >= 6);
       label.textContent = s < 0 ? "Waiting for a brief" : `Step ${s + 1} of 7: ${NAMES[s]}`;
     };
     place();
-    if (html.classList.contains("no-motion")) { show(6); return; }
-    let on = false, run = 0;
+    if (html.classList.contains("no-motion")) { show(6); reel.forEach((li) => li.classList.add("is-seen")); return; }
+    let on = false, run = 0, setIx = 0;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     async function loop() {
       const id = ++run;
       while (id === run) {
-        show(-1); brief.textContent = ""; brief.classList.add("is-typing");
-        await wait(200);
-        const set = SETS[setIx % SETS.length]; setIx += 1; text = set[0];
-        imgs.forEach((im, i) => { const src = "assets/ads/" + set[i + 1] + ".jpg"; if (im.getAttribute("src") !== src) { im.loading = "eager"; im.src = src; } });
+        show(-1); reel.forEach((li) => li.classList.remove("is-seen"));
+        await wait(260);
+        const set = SETS[setIx % SETS.length]; setIx += 1;
+        brand.textContent = set[0]; goal.textContent = set[1];
+        imgs.forEach((im, i) => { const src = "assets/ads/" + set[i + 2] + ".jpg"; if (im.getAttribute("src") !== src) { im.loading = "eager"; im.src = src; } });
         pos = ["r", "l", "c"]; place();
         while (!on && id === run) await wait(300);
-        show(0);
-        const per = Math.ceil(text.length / 4);
-        for (let i = 1; i <= text.length && id === run; i += 1) { brief.textContent = text.slice(0, i); if (i % per === 0 && i / per <= 3) show(i / per); await wait(9); }
-        brief.classList.remove("is-typing");
-        if (id !== run) return;
-        show(3); await wait(220);
+        for (const s of [0, 1, 2, 3]) { if (id !== run) return; show(s); await wait(s === 0 ? 420 : 250); }
         await Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : null)));
-        show(4); await wait(520);
-        show(5); await wait(260);
-        turn(); await wait(620); turn(); await wait(620); turn(); await wait(450);
-        show(6); await wait(1500);
+        if (id !== run) return;
+        show(4); reel[REEL[pos.indexOf("c")]].classList.add("is-seen"); await wait(900);
+        show(5); turn(); await wait(850); turn(); await wait(850); turn(); await wait(500);
+        show(6); await wait(1600);
       }
     }
     new IntersectionObserver((e) => { on = e[0].isIntersecting; }, { threshold: 0.3 }).observe(root);
     loop();
-    setTimeout(() => SETS.slice(1).forEach((set) => set.slice(1).forEach((n) => { const im = new Image(); im.src = "assets/ads/" + n + ".jpg"; })), 2500);
+    setTimeout(() => SETS.slice(1).forEach((set) => set.slice(2).forEach((n) => { const im = new Image(); im.src = "assets/ads/" + n + ".jpg"; })), 2500);
     ads.forEach((a, i) => a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); while (pos[i] !== "c") turn(); }));
     if (!coarse) {
       const box = root.querySelector("[data-adgen-ads]");
