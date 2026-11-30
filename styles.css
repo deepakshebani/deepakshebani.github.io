@@ -990,3 +990,42 @@ html.menu-open .topbar { z-index: 200; mix-blend-mode: normal; background: trans
 html.menu-open .topbar__menu { background: var(--bone); color: var(--ink); border-color: var(--bone); }
 .adgen__ai { left: auto; right: 0; top: -30px; }
 @media (max-width: 760px) { .adgen__ai { top: -4px; } }
+
+/* AI ads card v3: one-line brief, big 3D coverflow of the ads, fast */
+.adgen__rail li::after, .adgen__rail i { transition-duration: 0.22s; }
+.adgen__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; align-items: stretch; }
+.adgen__left { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.adgen__brief { flex: 1 1 260px; min-width: 0; display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; border-radius: 999px; }
+.adgen__brief small { margin: 0; flex: none; color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+.adgen__brief small::after { content: " >"; }
+.adgen__brief p { min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.adgen__sizes { flex: none; flex-wrap: nowrap; }
+.adgen__sizes span { opacity: 0.45; transform: none; padding: 6px 9px; transition: opacity 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease); white-space: nowrap; }
+.adgen.is-sized .adgen__sizes span { opacity: 0.45; transition-delay: 0s !important; }
+.adgen.is-sized .adgen__sizes span.is-cur { opacity: 1; background: var(--accent); color: var(--ink); }
+.adgen__ads { container-type: inline-size; min-height: 190px; perspective: 1100px; }
+.adgen__ad, .adgen__ad--story { width: auto; height: 94%; aspect-ratio: 1; border-radius: 12px; opacity: 0; clip-path: inset(0 0 100% 0 round 12px); cursor: pointer;
+  transform: translate(-50%, -50%) translateX(var(--px, 0)) rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); filter: brightness(var(--br, 1));
+  transition: transform 0.75s cubic-bezier(0.3, 1.25, 0.4, 1), filter 0.5s var(--ease), clip-path 0.5s var(--ease), opacity 0.25s var(--ease); }
+.adgen__ad--story { aspect-ratio: 9 / 16; }
+.adgen__ad[data-pos="c"] { --px: 0cqw; --ry: 0deg; --sc: 1; --br: 1; z-index: 3; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.14), 0 0 50px color-mix(in srgb, var(--accent) 30%, transparent); }
+.adgen__ad[data-pos="l"] { --px: -29cqw; --ry: 34deg; --sc: 0.72; --br: 0.5; z-index: 1; }
+.adgen__ad[data-pos="r"] { --px: 29cqw; --ry: -34deg; --sc: 0.72; --br: 0.5; z-index: 1; }
+.adgen.is-gen .adgen__ad { opacity: 1; clip-path: inset(0 0 0 0 round 12px); }
+.adgen.is-gen .adgen__ad--left, .adgen.is-gen .adgen__ad--front, .adgen.is-sized .adgen__ad { transition-delay: 0s; }
+.adgen.is-gen .adgen__ad[data-pos="l"] { transition-delay: 0.08s; } .adgen.is-gen .adgen__ad[data-pos="r"] { transition-delay: 0.16s; }
+.adgen.is-sized .adgen__ad[data-pos] { transition-delay: 0s; }
+.adgen.is-gen:not(.is-sized) .adgen__ad::after { animation-duration: 0.55s; animation-delay: 0s; }
+.adgen.is-sized .adgen__ad--story, .adgen.is-sized .adgen__ad--left, .adgen.is-sized .adgen__ad--front { --x0: 0%; --y0: 0%; --r0: 0deg; }
+.adgen__stamp { right: 1%; bottom: 3%; z-index: 4; transition-duration: 0.18s, 0.32s; }
+.adgen__ai { top: 0; right: 0; z-index: 4; }
+@media (max-width: 760px) {
+  .card__chart--ads.adgen { min-height: 360px; }
+  .adgen__left { grid-template-columns: none; }
+  .adgen__brief { flex-basis: 100%; border-radius: 12px; }
+  .adgen__brief p { white-space: normal; }
+  .adgen__ads { min-height: 210px; }
+  .adgen__ad, .adgen__ad--story { width: auto; }
+  .adgen__ad[data-pos="l"] { --px: -31cqw; } .adgen__ad[data-pos="r"] { --px: 31cqw; }
+  .adgen__ai { top: 0; }
+}

@@ -415,7 +415,7 @@
     }
   }
   /* The Approve button on the run log. Bound on both the motion and the no-motion path. */
-  /* AI ads card: the brief types itself, seven steps light in turn, the ads print out, fan into sizes and get stamped. Loops while on screen. */
+  /* AI ads card: a one-line brief types itself, seven steps tick fast, then the ads land in a 3D coverflow that turns through every format. About six seconds per brand. */
   function initAdgen() {
     const root = document.querySelector("[data-adgen]");
     if (!root) return;
@@ -426,13 +426,20 @@
       ["Slateline Roofing (demo). Goal: free roof checks booked.", "roof-story", "roof-offer", "roof-hero"],
       ["Brightwall Painters (demo). Goal: fixed-price quotes.", "paint-story", "paint-offer", "paint-hero"],
     ];
-    const imgs = Array.from(root.querySelectorAll(".adgen__ad img"));
+    const ads = Array.from(root.querySelectorAll(".adgen__ad")), imgs = ads.map((a) => a.querySelector("img"));
+    const chips = Array.from(root.querySelectorAll(".adgen__sizes span"));
+    /* ads are [story, offer, hero]; chips are [feed (hero), offer, story] */
+    const CHIP = [2, 1, 0];
+    let pos = ["r", "l", "c"];
+    const place = () => ads.forEach((a, i) => { a.dataset.pos = pos[i]; chips[CHIP[i]].classList.toggle("is-cur", pos[i] === "c"); });
+    const turn = () => { pos = pos.map((p) => (p === "c" ? "l" : p === "l" ? "r" : "c")); place(); };
     let setIx = 0, text = SETS[0][0];
     const show = (s) => {
       steps.forEach((li, i) => { li.classList.toggle("is-on", i <= s); li.classList.toggle("is-now", i === s); });
       root.classList.toggle("is-kit", s >= 1); root.classList.toggle("is-gen", s >= 4); root.classList.toggle("is-sized", s >= 5); root.classList.toggle("is-done", s >= 6);
       label.textContent = s < 0 ? "Waiting for a brief" : `Step ${s + 1} of 7: ${NAMES[s]}`;
     };
+    place();
     if (html.classList.contains("no-motion")) { show(6); return; }
     let on = false, run = 0;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -440,23 +447,32 @@
       const id = ++run;
       while (id === run) {
         show(-1); brief.textContent = ""; brief.classList.add("is-typing");
-        await wait(650);
+        await wait(380);
         const set = SETS[setIx % SETS.length]; setIx += 1; text = set[0];
         imgs.forEach((im, i) => { const src = "assets/ads/" + set[i + 1] + ".jpg"; if (im.getAttribute("src") !== src) { im.loading = "eager"; im.src = src; } });
-        while (!on && id === run) await wait(400);
+        pos = ["r", "l", "c"]; place();
+        while (!on && id === run) await wait(300);
         show(0);
-        for (let i = 1; i <= text.length && id === run; i += 1) { brief.textContent = text.slice(0, i); await wait(26); }
+        const per = Math.ceil(text.length / 4);
+        for (let i = 1; i <= text.length && id === run; i += 1) { brief.textContent = text.slice(0, i); if (i % per === 0 && i / per <= 3) show(i / per); await wait(13); }
         brief.classList.remove("is-typing");
-        for (const [s, ms] of [[1, 800], [2, 800], [3, 800], [4, 1900], [5, 1300], [6, 3600]]) { if (id !== run) return; await wait(s === 1 ? 500 : 0); show(s); await wait(ms); }
+        if (id !== run) return;
+        show(3); await wait(220);
+        await Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : null)));
+        show(4); await wait(750);
+        show(5); await wait(450);
+        turn(); await wait(1050); turn(); await wait(1050); turn(); await wait(700);
+        show(6); await wait(2300);
       }
     }
     new IntersectionObserver((e) => { on = e[0].isIntersecting; }, { threshold: 0.3 }).observe(root);
     loop();
-    setTimeout(() => SETS.slice(1).forEach((set) => set.slice(1).forEach((n) => { const im = new Image(); im.src = "assets/ads/" + n + ".jpg"; })), 5000);
+    setTimeout(() => SETS.slice(1).forEach((set) => set.slice(1).forEach((n) => { const im = new Image(); im.src = "assets/ads/" + n + ".jpg"; })), 2500);
+    ads.forEach((a, i) => a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); while (pos[i] !== "c") turn(); }));
     if (!coarse) {
-      const ads = root.querySelector("[data-adgen-ads]");
-      root.addEventListener("pointermove", (e) => { const r = root.getBoundingClientRect(); ads.style.setProperty("--tx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); ads.style.setProperty("--ty", ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); });
-      root.addEventListener("pointerleave", () => { ads.style.setProperty("--tx", "0"); ads.style.setProperty("--ty", "0"); });
+      const box = root.querySelector("[data-adgen-ads]");
+      root.addEventListener("pointermove", (e) => { const r = root.getBoundingClientRect(); box.style.setProperty("--tx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); box.style.setProperty("--ty", ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); });
+      root.addEventListener("pointerleave", () => { box.style.setProperty("--tx", "0"); box.style.setProperty("--ty", "0"); });
     }
   }
   function initApprove() {
