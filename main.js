@@ -18,7 +18,7 @@
 
   /* Safety: if GSAP never arrived, show everything and drop the preloader. */
   if (!hasGsap || reduce) {
-    html.classList.add("no-motion", "loaded");
+    html.classList.remove("intro", "intro-film"); html.classList.add("no-motion", "loaded");
     window.addEventListener("scroll", () => document.querySelector(".topbar").classList.toggle("is-scrolled", window.scrollY > 80), { passive: true });
     document.querySelectorAll(".card").forEach((c) => c.classList.add("is-in"));
     try { const b = buildNet(); if (b) { const put = () => { const w = b.net.clientWidth, h = b.net.clientHeight; b.nodes.forEach((n) => { n.el.style.left = (n.x / 800 * w) + "px"; n.el.style.top = (n.y / 800 * h) + "px"; }); }; put(); window.addEventListener("resize", put); } } catch (e) {}
@@ -81,10 +81,6 @@
 
   /* ---------- preloader + hero ---------- */
   function preloader() {
-    const loader = document.querySelector("[data-preloader]");
-    html.classList.add("intro-go");   /* one start signal: the CSS writing and this timeline begin together */
-    const bar = document.querySelector("[data-preloader-bar]");
-    const word = document.querySelector("[data-preloader-word]");
     const heroLetters = Array.from(document.querySelectorAll(".hero__word")).flatMap(splitLetters);
     const heroWords = heroLetters;
     const rollWords = document.querySelectorAll("[data-roll] span");
@@ -99,38 +95,68 @@
       if (!plogo || !corner) return handoff();
       const a = plogo.getBoundingClientRect(), b = corner.getBoundingClientRect();
       plogo.classList.add("is-flying");
-      gsap.to(plogo, { x: b.left + b.width / 2 - (a.left + a.width / 2), y: b.top + b.height / 2 - (a.top + a.height / 2), scale: b.width / a.width, rotation: -360, duration: 0.9, ease: "power4.inOut", onComplete: handoff });
+      /* a straight, confident glide: x and y on slightly different curves give a soft arc */
+      const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+      gsap.timeline({ onComplete: handoff })
+        .to(plogo, { x: dx, duration: 0.8, ease: "power3.inOut" }, 0)
+        .to(plogo, { y: dy, scale: b.width / a.width, duration: 0.8, ease: "power2.inOut" }, 0);
     };
-    /* First visit in a session gets the full scene with the real 3D turn (a short clip); later loads skip the turn to stay quick. */
-    const turn = document.querySelector("[data-plogo-turn]");
+    /* First visit in a session gets the full signature scene; later loads in the same session skip the writing to stay quick. */
     let seen = false;
     try { seen = sessionStorage.getItem("dsIntro") === "1"; sessionStorage.setItem("dsIntro", "1"); } catch (e) {}
-    const TURN = seen || !turn ? 0 : 1.5;
-    const W0 = 0.5;
-    /* Q = how much of the writing scene to skip: a repeat visit in the same session shows the finished logo and goes straight to the flight */
-    const Q = seen ? 2.45 : 0;
-    if (seen) html.classList.add("intro-quick"); else html.classList.remove("intro-quick");   /* the smoke rolls in first; the writing starts after this */
-    const startTurn = () => {
-      if (!TURN) return;
-      if (turn.readyState < 3) { tl.time(tl.time() + TURN); return; }   /* clip not ready: skip ahead, the CSS spin covers it */
-      plogo.classList.add("is-turning"); turn.currentTime = 0; turn.play().catch(() => {});
-    };
-    const endTurn = () => { if (plogo) plogo.classList.remove("is-turning"); };
+    const TURN = 0;   /* the 3D turn clip is retired: the signature intro is about 3 s */
+    /* Q = how much of the writing scene to skip: a repeat visit in the same session shows the finished logo and goes straight to the gleam and glide */
+    const Q = seen ? 1.45 : 0;
+    if (seen) html.classList.add("intro-quick"); else html.classList.remove("intro-quick");
+    const endTurn = () => {};
     /* the page counts as loaded the moment the loading screen has left, not when the last hero letter settles */
     let finished = false;
-    const finish = () => { if (finished) return; finished = true; loader.remove(); html.classList.add("loaded"); if (lenis) lenis.start(); ScrollTrigger.refresh(); setTimeout(handoff, 900); };
-    const tl = gsap.timeline({ onComplete: finish });
-    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 2.05 + W0 + TURN - Q, ease: "power2.inOut" }, 0.1)
-      .add(startTurn, Math.max(0.05, 2.2 + W0 - Q))
-      .add(() => { endTurn(); fly(); }, 2.8 + W0 + TURN - Q)
-      /* the curtain speeds up as it leaves, so its edge never lingers under the top bar */
-      .to(loader, { yPercent: -101, duration: 0.75, ease: "power3.in" }, 2.85 + W0 + TURN - Q)
-      .add(finish, 3.72 + W0 + TURN - Q)
-      .add(writeName(), 3.58 + W0 + TURN - Q)   /* the curtain has just cleared */
-      .add(() => { startRoll(); }, 5.25 + W0 + TURN - Q);   /* after the name is written */
+    const finish = () => { if (finished) return; finished = true; html.classList.remove("intro", "intro-film"); html.classList.add("loaded"); gsap.set([...emerge, ...below], { clearProps: "opacity,visibility,transition" }); gsap.set(emerge.filter((e) => e.closest(".topbar") || e.classList.contains("hero__content")), { clearProps: "transform" }); if (lenis) lenis.start(); setTimeout(handoff, 900);
+      /* re-measuring the whole page is heavy: wait until the name has finished and the browser is idle */
+      setTimeout(() => (window.requestIdleCallback || setTimeout)(() => ScrollTrigger.refresh(), { timeout: 1500 }), 2200); };
+    /* One scene, one smoke: the hero's own smoke plays from the first frame and never changes.
+       The logo is written over it, then everything else rises out of the dark around it. */
+    const emerge = [
+      ...document.querySelectorAll(".topbar__nav a, .topbar__cta, .topbar__menu"),
+      ...document.querySelectorAll(".hero__glow, .hero__globe-fallback, .hero__content"),
+    ];
+    /* only what is on screen at the start fades in; the rest of the page is untouched (fading the whole long page is heavy work) */
+    const below = Array.from(document.querySelectorAll("main > :not(.hero)")).filter((e) => e.getBoundingClientRect().top < window.innerHeight);
+    /* opacity and a small lift only: blur on big layers made the graphics card stall on slower machines */
+    /* 1 % instead of 0 / hidden: the browser draws each layer once now, while only smoke is showing,
+       so its first draw never costs a frame when it fades in (the hero glow alone cost 0.25 s) */
+    gsap.set(emerge, { opacity: 0.01, transition: "none" });
+    gsap.set(emerge.filter((e) => e.closest(".topbar") || e.classList.contains("hero__content")), { y: 14 });   /* the glow keeps its own CSS centring transform */   /* the top-bar links have a CSS opacity transition that would fight the fade */
+    gsap.set(below, { opacity: 0.01 });
+    html.classList.remove("intro");   /* inline styles hold the dark now; the CSS guard was only for the first paint */
+    const tl = gsap.timeline({ paused: true, onComplete: finish });
+    tl.add(() => { endTurn(); fly(); }, 2.25 - Q)
+      /* the smoke eases down to its resting strength as the page arrives; the globe's dots gather out of it */
+      .add(() => { html.classList.remove("intro-film"); if (window.Globe && window.Globe.assemble) window.Globe.assemble(2.6); }, 2.3 - Q)
+      .to(".hero__glow", { autoAlpha: 1, duration: 1.6, ease: "sine.inOut" }, 2.4 - Q)
+      .to(".hero__globe-fallback", { autoAlpha: 1, duration: 1.6, ease: "sine.inOut" }, 2.4 - Q)
+      .to(emerge.filter((e) => e.closest(".topbar")), { autoAlpha: (i, e) => (e.classList.contains("topbar__menu") ? 1 : 0.78),   /* land on the links' resting 78 %, so nothing pops when the inline style is cleared */ y: 0, duration: 1.0, ease: "sine.out", stagger: 0.07 }, 2.6 - Q)
+      .to(".hero__content", { autoAlpha: 1, y: 0, duration: 0.9, ease: "sine.out" }, 2.7 - Q)
+      .add(writeName(), 2.95 - Q)   /* the name writes itself as the dark lifts */
+      .to(below, { opacity: 1, duration: 1.0, ease: "sine.out" }, 3.0 - Q)
+      .add(finish, 4.15 - Q)   /* after the last fade has fully landed */
+      .add(() => { startRoll(); }, 4.95 - Q);   /* after the last letter of the name has landed */
 
+    /* Start the scene only once the browser has finished its start-up work (scripts, first paint, globe set-up),
+       so the writing never stutters. The smoke is already playing while we wait. One start signal: the CSS writing and this timeline begin together. */
+    const go = () => { if (html.classList.contains("intro-go")) return; html.classList.add("intro-go"); tl.play(0); };
+    let smooth = 0, prev = 0; const waitT0 = performance.now();
+    const watch = (t) => {
+      if (prev) smooth = t - prev < 24 ? smooth + 1 : 0;
+      prev = t;
+      if (smooth >= 5 || t - waitT0 > 900) go(); else requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+    /* fast wake-up: a scroll, tap or key during the intro plays the rest at triple speed, so the site is usable at once */
+    const hurry = () => { if (finished) return; go(); tl.timeScale(3); };
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) => window.addEventListener(ev, hurry, { once: true, passive: true }));
     /* Hard stop: whatever happens, the page is visible soon after */
-    setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); handoff(); } }, 7000 + TURN * 1000);
+    setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); handoff(); } }, 8500 + TURN * 1000);
   }
 
   function startRoll() {
@@ -710,13 +736,13 @@
     const v = film && film.querySelector("video");
     if (!v) return;
     if (navigator.connection && navigator.connection.saveData) return;
-    const start = () => setTimeout(() => {
+    /* The smoke is started by a tiny inline script right after the film tag, so it is there from the first frame. */
+    if (!v.getAttribute("src")) {
       v.src = v.dataset.src;
       v.addEventListener("playing", () => film.classList.add("is-on"), { once: true });
-      v.play().catch(() => {});
-      new IntersectionObserver((e) => { if (e[0].isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.05 }).observe(film);
-    }, 1200);
-    if (document.readyState === "complete") start(); else window.addEventListener("load", start, { once: true });
+    }
+    v.play().catch(() => {});
+    new IntersectionObserver((e) => { if (e[0].isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.05 }).observe(film);
   }
 
   /* ---------- marquee ---------- */
@@ -767,51 +793,65 @@
     const h = document.querySelector(".hero__name");
     const words = Array.from(document.querySelectorAll(".hero__word"));
     if (!h || !words.length) return tl;
-    const pen = document.createElement("i"); pen.className = "hero__pen"; pen.setAttribute("aria-hidden", "true"); h.appendChild(pen);
-    const COOL = "0 0 0px rgba(120, 255, 236, 0), 0 0 0px rgba(55, 214, 195, 0)";
+    /* the pen floats on its own fixed layer: inside the 3D-tilted letters it forced a big layer rebuild (a 0.25 s freeze) */
+    const pen = document.createElement("i"); pen.className = "hero__pen"; pen.setAttribute("aria-hidden", "true"); pen.style.position = "fixed"; pen.style.zIndex = "60"; document.body.appendChild(pen);
+    /* warm-up: draw the pen once, almost invisible and off to the side, while the smoke opens, so its first draw never costs a frame mid-name */
+    gsap.set(pen, { x: -40, y: 40, height: 160, opacity: 0.01 });
     const STEP = 0.085, GAP = 0.22;   /* seconds per letter, pause between the two words */
     const all = words.flatMap((w) => Array.from(w.querySelectorAll(".hero__ch")));
     all.forEach((l) => { l.dataset.ch = l.textContent; });
     /* outline first (the ::before ghost), then liquid light fills each glyph from the bottom (see .is-writing in styles.css) */
-    tl.add(() => h.classList.add("is-writing"), 0);
+    tl.add(() => { measure(); h.classList.add("is-writing"); }, 0);
     gsap.set(all, { "--f": "-8%", "--ol": 0, transformPerspective: 700, transformOrigin: "50% 100%" });
+    /* Measure every letter and word ONCE, and build all the sparks up front.
+       (Measuring and adding elements letter by letter forced 13 full-page layouts and made the name lag.) */
+    let geo = null;
+    const measure = () => {
+      if (geo) return geo;
+      const hr = h.getBoundingClientRect();
+      geo = { hr, letters: new Map(), words: new Map(), sparks: new Map() };
+      all.forEach((l) => geo.letters.set(l, l.getBoundingClientRect()));
+      words.forEach((w) => geo.words.set(w, w.getBoundingClientRect()));
+      const frag = document.createDocumentFragment();
+      all.forEach((l) => { const list = []; for (let i = 0; i < 7; i++) { const sp = document.createElement("i"); sp.className = "hero__spark"; sp.style.opacity = "0"; frag.appendChild(sp); list.push(sp); } geo.sparks.set(l, list); });
+      h.appendChild(frag);
+      return geo;
+    };
     const sparks = (l) => {   /* a small burst where the pen touches the letter */
-      const hr = h.getBoundingClientRect(), r = l.getBoundingClientRect();
-      for (let i = 0; i < 7; i++) {
-        const s = document.createElement("i"); s.className = "hero__spark"; h.appendChild(s);
+      const g = measure(), hr = g.hr, r = g.letters.get(l);
+      g.sparks.get(l).forEach((sp) => {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 40 + Math.random() * 70;
-        gsap.set(s, { x: r.right - hr.left, y: r.top - hr.top + r.height * (0.3 + Math.random() * 0.4), scale: 0.6 + Math.random() * 0.8 });
-        gsap.to(s, { x: `+=${Math.cos(a) * v}`, y: `+=${Math.sin(a) * v + 30}`, opacity: 0, scale: 0.1, duration: 0.55 + Math.random() * 0.4, ease: "power2.out", onComplete: () => s.remove() });
-      }
+        gsap.set(sp, { x: r.right - hr.left, y: r.top - hr.top + r.height * (0.3 + Math.random() * 0.4), scale: 0.6 + Math.random() * 0.8, opacity: 1 });
+        gsap.to(sp, { x: `+=${Math.cos(a) * v}`, y: `+=${Math.sin(a) * v + 30}`, opacity: 0, scale: 0.1, duration: 0.55 + Math.random() * 0.4, ease: "power2.out", onComplete: () => sp.remove() });
+      });
     };
     let at = 0;
     words.forEach((w) => {
       const letters = Array.from(w.querySelectorAll(".hero__ch"));
       const run = letters.length * STEP + 0.12;
-      tl.add(() => {   /* measured at play time, so fonts and layout are final */
-        const hr = h.getBoundingClientRect(), wr = w.getBoundingClientRect();
+      tl.add(() => {   /* measured once at play time, so fonts and layout are final */
+        const g = measure(), hr = g.hr, wr = g.words.get(w);
         const ph = wr.height * 0.74;
-        gsap.set(pen, { x: wr.left - hr.left - 6, y: wr.top - hr.top + (wr.height - ph) / 2, height: ph, opacity: 0 });
+        gsap.set(pen, { x: wr.left - 6, y: wr.top + (wr.height - ph) / 2, height: ph, opacity: 0 });   /* viewport spots: the page cannot scroll during the intro */
         gsap.timeline()
           .to(pen, { opacity: 1, duration: 0.08 })
-          .to(pen, { x: wr.right - hr.left + 4, duration: run, ease: "none" }, 0)
+          .to(pen, { x: wr.right + 4, duration: run, ease: "none" }, 0)
           .to(pen, { opacity: 0, duration: 0.25, ease: "power2.out" }, run - 0.05);
       }, at);
       letters.forEach((l, i) => tl.add(() => sparks(l), at + 0.06 + i * STEP));
       /* 1. the glowing outline flips up into place */
       tl.fromTo(letters,
-        { opacity: 0, yPercent: 18, rotateX: -80, filter: "blur(8px)", "--ol": 1 },
-        { opacity: 1, yPercent: 0, rotateX: 0, filter: "blur(0px)", duration: 0.55, ease: "back.out(1.6)", stagger: STEP }, at + 0.02);
+        { opacity: 0, yPercent: 18, rotateX: -80, "--ol": 1 },   /* no blur: a blur on each big letter made the end of the name lag */
+        { opacity: 1, yPercent: 0, rotateX: 0, duration: 0.55, ease: "back.out(1.6)", stagger: STEP }, at + 0.02);
       /* 2. light pours in from the bottom */
       tl.to(letters, { "--f": "115%", duration: 0.6, ease: "power2.inOut", stagger: STEP }, at + 0.24);
       /* 3. the outline melts away */
       tl.to(letters, { "--ol": 0, duration: 0.6, ease: "power1.out", stagger: STEP }, at + 0.75);
       at += run + GAP;
     });
-    /* finished: back to plain text, then one wave of light runs over the whole name */
-    tl.add(() => { h.classList.remove("is-writing"); gsap.set(all, { clearProps: "filter,transform,--f,--ol" }); pen.remove(); }, at + 0.75);
-    tl.to(all, { keyframes: [{ textShadow: "0 0 14px rgba(160, 255, 240, 0.85), 0 0 34px rgba(55, 214, 195, 0.5)", duration: 0.22 }, { textShadow: COOL, duration: 0.55 }], stagger: 0.04, ease: "power1.inOut" }, at + 0.8);
-    tl.add(() => gsap.set(all, { clearProps: "textShadow" }));
+    /* finished: the filled letters already look like plain text, so the swap back is invisible.
+       (The old glow wave repainted every letter for a second and made the ending lag.) */
+    tl.add(() => { h.classList.remove("is-writing"); gsap.set(all, { clearProps: "transform,--f,--ol" }); pen.remove(); }, at + 0.75);
     return tl;
   }
 

@@ -1375,3 +1375,55 @@ html.no-motion .hero__pen { display: none; }
   -webkit-text-stroke: 1.6px #8ff8ea; opacity: var(--ol); filter: drop-shadow(0 0 6px rgba(55, 214, 195, 0.95)) drop-shadow(0 0 18px rgba(55, 214, 195, 0.5)); }
 .hero__spark { position: absolute; left: 0; top: 0; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; pointer-events: none; z-index: 3;
   background: #f2fffd; box-shadow: 0 0 8px 2px rgba(120, 255, 236, 0.9); }
+
+/* Signature intro v5 (about 3 s): smoke, D written in light, S slices through with one spark, one gleam, straight glide.
+   The rings, flash, lens streak, sparks burst, flicker, 3D turn clip and movie bars of the earlier scene are retired. */
+.plogo__ring, .plogo__flare, .plogo__spark, .plogo__turn { display: none !important; }
+.preloader::before { display: none; }
+.plogo svg { animation: none; transform: none; }
+.plogo::before { animation: plogo-glow 1.1s 0.2s ease-out both; }
+.plogo__donly { animation: ds-dout 1.55s 0.2s linear both; }
+.plogo__all { animation: ds-all3 1.55s 0.2s linear both; }
+.plogo__w--1, .plogo__pen--1 { animation-duration: 0.26s; animation-delay: 0.35s; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.9); }
+.plogo__w--2, .plogo__pen--2 { animation-duration: 0.46s; animation-delay: 0.62s; animation-timing-function: cubic-bezier(0.35, 0, 0.3, 1); }
+.plogo__w--3, .plogo__pen--3 { animation-duration: 0.55s; animation-delay: 1.16s; animation-timing-function: cubic-bezier(0.55, 0, 0.2, 1); }
+/* one small spark where the S crosses the D */
+.plogo__flash { display: block; inset: 18%; left: 22%; top: 16%; opacity: 0; background: radial-gradient(closest-side, rgba(235, 255, 252, 0.95), rgba(95, 240, 222, 0.35) 40%, transparent 72%); animation: plogo-cross 0.45s 1.33s ease-out both; }
+@keyframes plogo-cross { 0% { opacity: 0; transform: scale(0.2); } 30% { opacity: 0.9; transform: scale(0.75); } 100% { opacity: 0; transform: scale(1.25); } }
+/* one gleam across the glass once the logo is whole */
+.plogo::after { animation: ds-shine 0.65s 1.72s cubic-bezier(0.45, 0, 0.2, 1) both; }
+.plogo.is-flying svg { filter: saturate(1.3) brightness(1.3) contrast(1.06) drop-shadow(0 0 12px rgba(55, 214, 195, 0.7)); }
+.plogo.is-flying .plogo__flash { display: none; }
+/* the smoke parts around the logo as it leaves */
+.preloader__smoke { animation: smoke-push 2.6s ease-out both; }
+html.intro-quick .plogo__flash { opacity: 0; }
+/* the teal tint multiplies over black until the smoke clip paints, so no glowing ring shows before the video starts */
+.preloader__smoke { background: #000; }
+/* keep the glass at its resting brightness in flight: brighter turns the image's dark square into a grey disc */
+.plogo.is-flying svg { filter: saturate(1.25) brightness(1.2) contrast(1.08); }
+/* the gleam lights only the glass letters: the logo image itself is the mask, so no disc ever shows */
+.plogo::after, .dslogo__shine { border-radius: 0;
+  -webkit-mask: url(assets/logo-ds.jpg) center / 100% 100% no-repeat; mask: url(assets/logo-ds.jpg) center / 100% 100% no-repeat luminance; }
+.plogo::after { background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.9) 50%, transparent 62%) -160% 0 / 260% 100% no-repeat; }
+
+/* One-scene intro: no loading bar, no curtain. The smoke layer fades into the hero's own smoke. */
+.preloader__bar { display: none; }
+.preloader { will-change: opacity; }
+.preloader__smoke { transform-origin: 50% 50%; }
+
+/* One smoke, one scene. Before the script runs, everything but the smoke and the logo waits in the dark.
+   The smoke is a touch stronger while the logo is written, then eases to its resting strength (its own 2 s transition). */
+html.intro .topbar__nav a, html.intro .topbar__cta, html.intro .topbar__menu,
+html.intro .hero__glow, html.intro .hero__globe-fallback, html.intro .hero__content, html.intro main > :not(.hero) { opacity: 0; }
+html.intro-film .hero__film.is-on { opacity: 0.85; }
+html.intro .topbar__name, html.intro .dslogo { opacity: 0; }   /* the corner name and logo wait for the big DS to land */
+
+/* Light pen + sparks, cheap version: soft gradients instead of big box-shadows and a blur filter
+   (those made the graphics card stall for about 0.25 s as the name started). Same look. */
+.hero__ch { will-change: transform, opacity; }
+.hero__pen { box-shadow: none; width: 4px;
+  background: linear-gradient(180deg, transparent, #f2fffd 18%, #9ff8ec 50%, #f2fffd 82%, transparent); will-change: transform, opacity; }
+.hero__pen::before { content: ""; position: absolute; inset: -6% -14px; border-radius: 14px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(120, 255, 236, 0.55), rgba(55, 214, 195, 0.18) 55%, transparent 100%); }
+.hero__pen::after { filter: none; }
+.hero__spark { box-shadow: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: radial-gradient(closest-side, #f2fffd 0, #f2fffd 30%, rgba(120, 255, 236, 0.75) 50%, transparent 100%); will-change: transform, opacity; }
