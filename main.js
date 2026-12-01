@@ -127,7 +127,7 @@
       .to(loader, { yPercent: -101, duration: 0.75, ease: "power3.in" }, 2.85 + W0 + TURN - Q)
       .add(finish, 3.72 + W0 + TURN - Q)
       .add(writeName(), 3.58 + W0 + TURN - Q)   /* the curtain has just cleared */
-      .add(() => { startRoll(); }, 4.85 + W0 + TURN - Q);   /* after the name is written */
+      .add(() => { startRoll(); }, 5.25 + W0 + TURN - Q);   /* after the name is written */
 
     /* Hard stop: whatever happens, the page is visible soon after */
     setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); handoff(); } }, 7000 + TURN * 1000);
@@ -768,9 +768,22 @@
     const words = Array.from(document.querySelectorAll(".hero__word"));
     if (!h || !words.length) return tl;
     const pen = document.createElement("i"); pen.className = "hero__pen"; pen.setAttribute("aria-hidden", "true"); h.appendChild(pen);
-    const GLOW = "0 0 16px rgba(120, 255, 236, 0.95), 0 0 46px rgba(55, 214, 195, 0.75)";
     const COOL = "0 0 0px rgba(120, 255, 236, 0), 0 0 0px rgba(55, 214, 195, 0)";
-    const STEP = 0.075, GAP = 0.25;   /* seconds per letter, pause between the two words */
+    const STEP = 0.085, GAP = 0.22;   /* seconds per letter, pause between the two words */
+    const all = words.flatMap((w) => Array.from(w.querySelectorAll(".hero__ch")));
+    all.forEach((l) => { l.dataset.ch = l.textContent; });
+    /* outline first (the ::before ghost), then liquid light fills each glyph from the bottom (see .is-writing in styles.css) */
+    tl.add(() => h.classList.add("is-writing"), 0);
+    gsap.set(all, { "--f": "-8%", "--ol": 0, transformPerspective: 700, transformOrigin: "50% 100%" });
+    const sparks = (l) => {   /* a small burst where the pen touches the letter */
+      const hr = h.getBoundingClientRect(), r = l.getBoundingClientRect();
+      for (let i = 0; i < 7; i++) {
+        const s = document.createElement("i"); s.className = "hero__spark"; h.appendChild(s);
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 40 + Math.random() * 70;
+        gsap.set(s, { x: r.right - hr.left, y: r.top - hr.top + r.height * (0.3 + Math.random() * 0.4), scale: 0.6 + Math.random() * 0.8 });
+        gsap.to(s, { x: `+=${Math.cos(a) * v}`, y: `+=${Math.sin(a) * v + 30}`, opacity: 0, scale: 0.1, duration: 0.55 + Math.random() * 0.4, ease: "power2.out", onComplete: () => s.remove() });
+      }
+    };
     let at = 0;
     words.forEach((w) => {
       const letters = Array.from(w.querySelectorAll(".hero__ch"));
@@ -784,15 +797,21 @@
           .to(pen, { x: wr.right - hr.left + 4, duration: run, ease: "none" }, 0)
           .to(pen, { opacity: 0, duration: 0.25, ease: "power2.out" }, run - 0.05);
       }, at);
+      letters.forEach((l, i) => tl.add(() => sparks(l), at + 0.06 + i * STEP));
+      /* 1. the glowing outline flips up into place */
       tl.fromTo(letters,
-        { opacity: 0, yPercent: 28, scale: 1.22, filter: "blur(12px)", color: "#e6fffb", textShadow: GLOW },
-        { opacity: 1, yPercent: 0, scale: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out", stagger: STEP }, at + 0.04);
-      tl.to(letters, { color: getComputedStyle(h).color, textShadow: COOL, duration: 0.9, ease: "power2.out", stagger: STEP }, at + 0.5);
+        { opacity: 0, yPercent: 18, rotateX: -80, filter: "blur(8px)", "--ol": 1 },
+        { opacity: 1, yPercent: 0, rotateX: 0, filter: "blur(0px)", duration: 0.55, ease: "back.out(1.6)", stagger: STEP }, at + 0.02);
+      /* 2. light pours in from the bottom */
+      tl.to(letters, { "--f": "115%", duration: 0.6, ease: "power2.inOut", stagger: STEP }, at + 0.24);
+      /* 3. the outline melts away */
+      tl.to(letters, { "--ol": 0, duration: 0.6, ease: "power1.out", stagger: STEP }, at + 0.75);
       at += run + GAP;
     });
-    const all = words.flatMap((w) => Array.from(w.querySelectorAll(".hero__ch")));
-    tl.to(all, { keyframes: [{ textShadow: "0 0 14px rgba(160, 255, 240, 0.8), 0 0 30px rgba(55, 214, 195, 0.45)", duration: 0.22 }, { textShadow: COOL, duration: 0.5 }], stagger: 0.035, ease: "power1.inOut" }, at + 0.55);
-    tl.add(() => { gsap.set(all, { clearProps: "color,textShadow,filter,transform,scale" }); pen.remove(); });
+    /* finished: back to plain text, then one wave of light runs over the whole name */
+    tl.add(() => { h.classList.remove("is-writing"); gsap.set(all, { clearProps: "filter,transform,--f,--ol" }); pen.remove(); }, at + 0.75);
+    tl.to(all, { keyframes: [{ textShadow: "0 0 14px rgba(160, 255, 240, 0.85), 0 0 34px rgba(55, 214, 195, 0.5)", duration: 0.22 }, { textShadow: COOL, duration: 0.55 }], stagger: 0.04, ease: "power1.inOut" }, at + 0.8);
+    tl.add(() => gsap.set(all, { clearProps: "textShadow" }));
     return tl;
   }
 

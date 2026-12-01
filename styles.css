@@ -1364,3 +1364,14 @@ html.intro-quick .plogo { animation: plogo-quick 0.35s ease-out both, plogo-bye 
 .hero__pen::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(230, 255, 251, 0.85), rgba(55, 214, 195, 0.25) 45%, transparent 75%); filter: blur(2px); }
 html.no-motion .hero__pen { display: none; }
+
+/* Name written in light: a glowing outline first, then the fill rises inside each letter like liquid light */
+@property --f { syntax: "<percentage>"; inherits: false; initial-value: 115%; }
+@property --ol { syntax: "<number>"; inherits: true; initial-value: 0; }   /* inherits so the ::before outline can read it */
+.hero__name.is-writing .hero__ch { position: relative; color: transparent;
+  background: linear-gradient(0deg, #ece7dc 0, #ece7dc calc(var(--f) - 16%), #a9fff2 calc(var(--f) - 5%), #ffffff var(--f), rgba(169, 255, 242, 0.35) calc(var(--f) + 3%), transparent calc(var(--f) + 8%));
+  -webkit-background-clip: text; background-clip: text; }
+.hero__name.is-writing .hero__ch::before { content: attr(data-ch); position: absolute; left: 0; top: 0; color: transparent; pointer-events: none;
+  -webkit-text-stroke: 1.6px #8ff8ea; opacity: var(--ol); filter: drop-shadow(0 0 6px rgba(55, 214, 195, 0.95)) drop-shadow(0 0 18px rgba(55, 214, 195, 0.5)); }
+.hero__spark { position: absolute; left: 0; top: 0; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; pointer-events: none; z-index: 3;
+  background: #f2fffd; box-shadow: 0 0 8px 2px rgba(120, 255, 236, 0.9); }
