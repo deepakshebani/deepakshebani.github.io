@@ -1347,3 +1347,10 @@ html.has-motion .group.is-in li { opacity: 1; transform: none; transition: opaci
 .proof__list li:hover strong { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--teal) 55%, transparent)); }
 .minis li { transition: transform 0.4s var(--ease); } .minis li:hover { transform: translateX(4px); }
 html.no-motion .work::after, html.no-motion .agents::after, html.no-motion .gallery::after, html.no-motion .more::after, html.no-motion .skills::after { animation: none; }
+
+/* Repeat visit in the same session: no writing scene, the finished logo is simply there and flies to its corner */
+html.intro-quick .plogo *, html.intro-quick .plogo::before, html.intro-quick .plogo::after { animation: none !important; }
+html.intro-quick .plogo__all { opacity: 1; }
+html.intro-quick .plogo__donly, html.intro-quick .plogo__pen, html.intro-quick .plogo__ring, html.intro-quick .plogo__flash, html.intro-quick .plogo__flare, html.intro-quick .plogo__spark { opacity: 0; }
+html.intro-quick .plogo { animation: plogo-quick 0.35s ease-out both, plogo-bye 0.5s 7s forwards; }
+@keyframes plogo-quick { from { opacity: 0; } to { opacity: 1; } }

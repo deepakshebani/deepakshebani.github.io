@@ -106,7 +106,10 @@
     let seen = false;
     try { seen = sessionStorage.getItem("dsIntro") === "1"; sessionStorage.setItem("dsIntro", "1"); } catch (e) {}
     const TURN = seen || !turn ? 0 : 1.5;
-    const W0 = 0.5;   /* the smoke rolls in first; the writing starts after this */
+    const W0 = 0.5;
+    /* Q = how much of the writing scene to skip: a repeat visit in the same session shows the finished logo and goes straight to the flight */
+    const Q = seen ? 2.45 : 0;
+    if (seen) html.classList.add("intro-quick"); else html.classList.remove("intro-quick");   /* the smoke rolls in first; the writing starts after this */
     const startTurn = () => {
       if (!TURN) return;
       if (turn.readyState < 3) { tl.time(tl.time() + TURN); return; }   /* clip not ready: skip ahead, the CSS spin covers it */
@@ -117,13 +120,13 @@
     let finished = false;
     const finish = () => { if (finished) return; finished = true; loader.remove(); html.classList.add("loaded"); if (lenis) lenis.start(); ScrollTrigger.refresh(); setTimeout(handoff, 900); };
     const tl = gsap.timeline({ onComplete: finish });
-    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 2.05 + W0 + TURN, ease: "power2.inOut" }, 0.1)
-      .add(startTurn, 2.2 + W0)
-      .add(() => { endTurn(); fly(); }, 2.8 + W0 + TURN)
-      .to(loader, { yPercent: -100, duration: 0.85, ease: "power4.inOut" }, 2.85 + W0 + TURN)
-      .add(finish, 3.72 + W0 + TURN)
-      .to(heroWords, { yPercent: 0, rotateZ: 0, filter: "blur(0px)", duration: 1.1, ease: "power4.out", stagger: 0.035 }, 3.05 + W0 + TURN)
-      .add(() => { startRoll(); }, 3.65 + W0 + TURN);
+    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 2.05 + W0 + TURN - Q, ease: "power2.inOut" }, 0.1)
+      .add(startTurn, Math.max(0.05, 2.2 + W0 - Q))
+      .add(() => { endTurn(); fly(); }, 2.8 + W0 + TURN - Q)
+      .to(loader, { yPercent: -100, duration: 0.85, ease: "power4.inOut" }, 2.85 + W0 + TURN - Q)
+      .add(finish, 3.72 + W0 + TURN - Q)
+      .to(heroWords, { yPercent: 0, rotateZ: 0, filter: "blur(0px)", duration: 1.1, ease: "power4.out", stagger: 0.035 }, 3.05 + W0 + TURN - Q)
+      .add(() => { startRoll(); }, 3.65 + W0 + TURN - Q);
 
     /* Hard stop: whatever happens, the page is visible soon after */
     setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); handoff(); } }, 7000 + TURN * 1000);
