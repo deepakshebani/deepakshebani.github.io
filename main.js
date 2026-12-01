@@ -123,7 +123,8 @@
     tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 2.05 + W0 + TURN - Q, ease: "power2.inOut" }, 0.1)
       .add(startTurn, Math.max(0.05, 2.2 + W0 - Q))
       .add(() => { endTurn(); fly(); }, 2.8 + W0 + TURN - Q)
-      .to(loader, { yPercent: -100, duration: 0.85, ease: "power4.inOut" }, 2.85 + W0 + TURN - Q)
+      /* the curtain speeds up as it leaves, so its edge never lingers under the top bar */
+      .to(loader, { yPercent: -101, duration: 0.75, ease: "power3.in" }, 2.85 + W0 + TURN - Q)
       .add(finish, 3.72 + W0 + TURN - Q)
       .to(heroWords, { yPercent: 0, rotateZ: 0, filter: "blur(0px)", duration: 1.1, ease: "power4.out", stagger: 0.035 }, 3.05 + W0 + TURN - Q)
       .add(() => { startRoll(); }, 3.65 + W0 + TURN - Q);

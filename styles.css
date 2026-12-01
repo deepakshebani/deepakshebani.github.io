@@ -1162,7 +1162,7 @@ html.no-motion .dslogo__all { opacity: 1; } html.no-motion .dslogo__pen { displa
 
 /* Load-in: a big DS is written in the middle of the screen, then flies to the corner logo */
 .preloader__word { display: none; }
-.preloader { background: radial-gradient(42% 38% at 50% 44%, #0b1a1c 0%, var(--ink) 70%); }
+.preloader { background: radial-gradient(42% 38% at 50% 44%, #0b1a1c 0%, var(--ink) 70%); overflow: hidden; }   /* the scaled smoke must not hang below the curtain while it slides away */
 .plogo { position: fixed; left: 0; right: 0; top: 0; bottom: 12vh; margin: auto; width: min(52vw, 280px); height: min(52vw, 280px); z-index: 400; pointer-events: none; mix-blend-mode: screen; will-change: transform; animation: plogo-bye 0.5s 7s forwards; }
 .plogo::before { content: ""; position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(55, 214, 195, 0.22), transparent 70%); animation: plogo-glow 1.4s ease-out both; }
 .plogo svg { position: relative; width: 100%; height: 100%; display: block; overflow: visible; filter: saturate(1.25) brightness(1.2) contrast(1.08); }
