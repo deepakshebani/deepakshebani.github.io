@@ -1282,3 +1282,68 @@ html.no-motion .plogo__turn { display: none; }
 .plogo__spark { animation-delay: calc(2.74s + var(--t)); }
 /* The smoke plays from the first paint; the logo's own animations wait for the script's start signal so both halves stay in sync */
 html:not(.intro-go) .plogo, html:not(.intro-go) .plogo *, html:not(.intro-go) .plogo::before, html:not(.intro-go) .plogo::after { animation-play-state: paused !important; }
+
+/* Timing v3: writing starts 0.5 s after the start signal (the smoke is already rolling from first paint) */
+.plogo::before { animation-delay: 0.5s; }
+.plogo__all { animation-delay: 0.5s; }
+.plogo__w--1, .plogo__pen--1 { animation-delay: 0.65s; }
+.plogo__w--2, .plogo__pen--2 { animation-delay: 0.95s; }
+.plogo__w--3, .plogo__pen--3 { animation-delay: 1.58s; }
+.plogo svg { animation-delay: 0.6s, 2.36s; }
+.plogo::after { animation-delay: 2.25s; }
+.plogo__ring { animation-delay: 2.34s; } .plogo__ring--2 { animation-delay: 2.48s; }
+.plogo__flash { animation-delay: 2.32s; }
+.plogo__flare { animation-delay: 2.3s; }
+.plogo__spark { animation-delay: calc(2.34s + var(--t)); }
+
+/* Glitch fix: a fully-offset dash with round caps still paints a dot at the path end, which leaked a circle of the logo before the writing began */
+.plogo__w, .dslogo__w { stroke-linecap: butt; }
+/* The big name never rides up under the corner logo: keep clear space above it and scale it to the window height too */
+.hero { padding-top: 112px; }
+.hero__name { font-size: clamp(56px, min(13vw, 20vh), 190px); }
+@media (max-width: 760px) { .hero__name { font-size: clamp(52px, min(19vw, 15vh), 110px); } }
+
+/* Writing v4, two layers: the D is written whole from its own image (stem, then bowl); after a beat the S is written from the full logo and cuts across the D; then the full logo takes over. */
+.plogo__w, .dslogo__w { stroke-width: 54; stroke: #fff; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linecap: butt; }
+.plogo__donly { animation: ds-dout 2.25s 0.5s linear both; }
+.plogo__all { animation: ds-all3 2.25s 0.5s linear both; }
+.plogo__w--1, .plogo__pen--1 { animation-duration: 0.32s; animation-delay: 0.65s; }
+.plogo__w--2, .plogo__pen--2 { animation-duration: 0.55s; animation-delay: 0.97s; }
+.plogo__w--3, .plogo__pen--3 { animation-duration: 0.85s; animation-delay: 1.7s; }
+.plogo svg { animation-duration: 1.95s, 0.68s; animation-delay: 0.6s, 2.66s; }
+.plogo::after { animation-delay: 2.55s; }
+.plogo__ring { animation-delay: 2.64s; } .plogo__ring--2 { animation-delay: 2.78s; }
+.plogo__flash { animation-delay: 2.62s; }
+.plogo__flare { animation-delay: 2.6s; }
+.plogo__spark { animation-delay: calc(2.64s + var(--t)); }
+.dslogo__donly { opacity: 0; }
+.dslogo.is-in .dslogo__donly { animation: ds-dout 2.25s linear both; }
+.dslogo.is-in .dslogo__all { animation: ds-all3 2.25s linear both; }
+.dslogo.is-in .dslogo__w--1, .dslogo.is-in .dslogo__pen--1 { animation-duration: 0.32s; animation-delay: 0.15s; }
+.dslogo.is-in .dslogo__w--2, .dslogo.is-in .dslogo__pen--2 { animation-duration: 0.55s; animation-delay: 0.47s; }
+.dslogo.is-in .dslogo__w--3, .dslogo.is-in .dslogo__pen--3 { animation-duration: 0.85s; animation-delay: 1.2s; }
+.dslogo.is-in .dslogo__shine { animation-delay: 2.05s; }
+@keyframes ds-all3 { 0%, 86% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes ds-dout { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
+html.no-motion .dslogo__donly { opacity: 0; }
+
+/* Site-wide polish: light sweeps, a living accent line per chapter, chips that pop in */
+.card { position: relative; }
+.grid .card::after, .crew::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, 0.09) 50%, transparent 58%) -170% 0 / 270% 100% no-repeat; }
+.grid .card:hover::after, .crew:hover::after { animation: sweep 0.9s var(--ease); }
+@keyframes sweep { from { background-position: -170% 0; } to { background-position: 270% 0; } }
+.btn { position: relative; overflow: hidden; }
+.btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.35) 50%, transparent 60%) -170% 0 / 270% 100% no-repeat; }
+.btn:hover::after { animation: sweep 0.7s var(--ease); }
+.work, .agents, .gallery, .more, .skills { border-top-color: transparent; }
+.work::after, .agents::after, .gallery::after, .more::after, .skills::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--bone-faint) 15%, var(--accent) 50%, var(--bone-faint) 85%, transparent) 0 0 / 200% 100%; animation: linedrift 7s linear infinite; opacity: 0.8; }
+@keyframes linedrift { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+html.has-motion .group li { opacity: 0; transform: translateY(10px) scale(0.92); }
+html.has-motion .group.is-in li { opacity: 1; transform: none; transition: opacity 0.45s var(--ease), transform 0.55s cubic-bezier(0.2, 1.5, 0.4, 1), border-color 0.3s var(--ease), color 0.3s var(--ease); transition-delay: calc(var(--i, 0) * 45ms), calc(var(--i, 0) * 45ms), 0s, 0s; }
+.group li:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent, var(--teal)) 60%, transparent); color: var(--bone); transition-delay: 0s !important; }
+.proof__list li { transition: transform 0.5s var(--ease); }
+.proof__list li:hover { transform: translateY(-4px); }
+.proof__list li:hover strong { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--teal) 55%, transparent)); }
+.minis li { transition: transform 0.4s var(--ease); } .minis li:hover { transform: translateX(4px); }
+html.no-motion .work::after, html.no-motion .agents::after, html.no-motion .gallery::after, html.no-motion .more::after, html.no-motion .skills::after { animation: none; }

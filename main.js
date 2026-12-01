@@ -106,25 +106,27 @@
     let seen = false;
     try { seen = sessionStorage.getItem("dsIntro") === "1"; sessionStorage.setItem("dsIntro", "1"); } catch (e) {}
     const TURN = seen || !turn ? 0 : 1.5;
-    const W0 = 0.9;   /* the smoke rolls in first; the writing starts after this */
+    const W0 = 0.5;   /* the smoke rolls in first; the writing starts after this */
     const startTurn = () => {
       if (!TURN) return;
       if (turn.readyState < 3) { tl.time(tl.time() + TURN); return; }   /* clip not ready: skip ahead, the CSS spin covers it */
       plogo.classList.add("is-turning"); turn.currentTime = 0; turn.play().catch(() => {});
     };
     const endTurn = () => { if (plogo) plogo.classList.remove("is-turning"); };
-    const tl = gsap.timeline({
-      onComplete: () => { loader.remove(); html.classList.add("loaded"); if (lenis) lenis.start(); ScrollTrigger.refresh(); setTimeout(handoff, 900); },
-    });
-    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 1.75 + W0 + TURN, ease: "power2.inOut" }, 0.1)
-      .add(startTurn, 1.9 + W0)
-      .add(() => { endTurn(); fly(); }, 2.5 + W0 + TURN)
-      .to(loader, { yPercent: -100, duration: 0.85, ease: "power4.inOut" }, 2.55 + W0 + TURN)
-      .to(heroWords, { yPercent: 0, rotateZ: 0, filter: "blur(0px)", duration: 1.1, ease: "power4.out", stagger: 0.035 }, 2.75 + W0 + TURN)
-      .add(() => { startRoll(); }, 3.35 + W0 + TURN);
+    /* the page counts as loaded the moment the loading screen has left, not when the last hero letter settles */
+    let finished = false;
+    const finish = () => { if (finished) return; finished = true; loader.remove(); html.classList.add("loaded"); if (lenis) lenis.start(); ScrollTrigger.refresh(); setTimeout(handoff, 900); };
+    const tl = gsap.timeline({ onComplete: finish });
+    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 2.05 + W0 + TURN, ease: "power2.inOut" }, 0.1)
+      .add(startTurn, 2.2 + W0)
+      .add(() => { endTurn(); fly(); }, 2.8 + W0 + TURN)
+      .to(loader, { yPercent: -100, duration: 0.85, ease: "power4.inOut" }, 2.85 + W0 + TURN)
+      .add(finish, 3.72 + W0 + TURN)
+      .to(heroWords, { yPercent: 0, rotateZ: 0, filter: "blur(0px)", duration: 1.1, ease: "power4.out", stagger: 0.035 }, 3.05 + W0 + TURN)
+      .add(() => { startRoll(); }, 3.65 + W0 + TURN);
 
     /* Hard stop: whatever happens, the page is visible soon after */
-    setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); handoff(); } }, 6600 + TURN * 1000);
+    setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); handoff(); } }, 7000 + TURN * 1000);
   }
 
   function startRoll() {
@@ -521,6 +523,13 @@
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; box.style.setProperty("--tx", tx.toFixed(3)); box.style.setProperty("--ty", ty.toFixed(3)); });
     }, { passive: true });
     window.addEventListener("scroll", () => { if (window.scrollY < window.innerHeight * 0.55 && heroAccent) setAccent(heroAccent); }, { passive: true });
+  }
+  /* Polish: skill chips pop in one after another when their group scrolls into view */
+  function initChips() {
+    const groups = document.querySelectorAll(".group");
+    if (!groups.length || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: 0.2 });
+    groups.forEach((g) => { g.querySelectorAll("li").forEach((li, i) => li.style.setProperty("--i", i)); io.observe(g); });
   }
   function initApprove() {
     const term = document.querySelector("[data-term]");
@@ -927,6 +936,7 @@
   initHeroFilm();
   initWarmImages();
   initApprove();
+  initChips();
   initLogo();
   initAdgen();
   initDemos();
