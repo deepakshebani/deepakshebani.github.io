@@ -1258,3 +1258,27 @@ html.no-motion .preloader__smoke { display: none; }
 .puff { background: radial-gradient(closest-side, rgba(200, 255, 245, 0.28), rgba(120, 220, 205, 0.12) 45%, transparent 72%); }
 /* movie-scene framing: letterbox bars over the intro */
 .preloader::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(180deg, #000 0, #000 11vh, transparent 11vh, transparent calc(100% - 11vh), #000 calc(100% - 11vh), #000 100%); }
+
+/* Real 3D turn: a short clip of the glass logo rotating, shown in place of the still for a moment */
+.plogo__turn { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.18s linear; filter: saturate(1.25) brightness(1.2) contrast(1.08); -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); }
+.plogo.is-turning .plogo__turn { opacity: 1; }
+.plogo.is-turning svg { opacity: 0; transition: opacity 0.18s linear; }
+.plogo svg { transition: opacity 0.18s linear; }
+html.no-motion .plogo__turn { display: none; }
+
+/* Scene order: smoke first, slowly; then the DS is written (everything on the big logo starts 0.9 s later) */
+.preloader__smoke video { animation: smoke-in 1.7s 0s ease-out forwards; }
+.puff { animation-duration: 2.8s; }
+.plogo::before { animation-delay: 0.9s; }
+.plogo__all { animation-delay: 0.9s; }
+.plogo__w--1, .plogo__pen--1 { animation-delay: 1.05s; }
+.plogo__w--2, .plogo__pen--2 { animation-delay: 1.35s; }
+.plogo__w--3, .plogo__pen--3 { animation-delay: 1.98s; }
+.plogo svg { animation-delay: 1s, 2.76s; }
+.plogo::after { animation-delay: 2.65s; }
+.plogo__ring { animation-delay: 2.74s; } .plogo__ring--2 { animation-delay: 2.88s; }
+.plogo__flash { animation-delay: 2.72s; }
+.plogo__flare { animation-delay: 2.7s; }
+.plogo__spark { animation-delay: calc(2.74s + var(--t)); }
+/* The smoke plays from the first paint; the logo's own animations wait for the script's start signal so both halves stay in sync */
+html:not(.intro-go) .plogo, html:not(.intro-go) .plogo *, html:not(.intro-go) .plogo::before, html:not(.intro-go) .plogo::after { animation-play-state: paused !important; }

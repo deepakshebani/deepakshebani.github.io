@@ -82,6 +82,7 @@
   /* ---------- preloader + hero ---------- */
   function preloader() {
     const loader = document.querySelector("[data-preloader]");
+    html.classList.add("intro-go");   /* one start signal: the CSS writing and this timeline begin together */
     const bar = document.querySelector("[data-preloader-bar]");
     const word = document.querySelector("[data-preloader-word]");
     const heroLetters = Array.from(document.querySelectorAll(".hero__word")).flatMap(splitLetters);
@@ -100,17 +101,30 @@
       plogo.classList.add("is-flying");
       gsap.to(plogo, { x: b.left + b.width / 2 - (a.left + a.width / 2), y: b.top + b.height / 2 - (a.top + a.height / 2), scale: b.width / a.width, rotation: -360, duration: 0.9, ease: "power4.inOut", onComplete: handoff });
     };
+    /* First visit in a session gets the full scene with the real 3D turn (a short clip); later loads skip the turn to stay quick. */
+    const turn = document.querySelector("[data-plogo-turn]");
+    let seen = false;
+    try { seen = sessionStorage.getItem("dsIntro") === "1"; sessionStorage.setItem("dsIntro", "1"); } catch (e) {}
+    const TURN = seen || !turn ? 0 : 1.5;
+    const W0 = 0.9;   /* the smoke rolls in first; the writing starts after this */
+    const startTurn = () => {
+      if (!TURN) return;
+      if (turn.readyState < 3) { tl.time(tl.time() + TURN); return; }   /* clip not ready: skip ahead, the CSS spin covers it */
+      plogo.classList.add("is-turning"); turn.currentTime = 0; turn.play().catch(() => {});
+    };
+    const endTurn = () => { if (plogo) plogo.classList.remove("is-turning"); };
     const tl = gsap.timeline({
       onComplete: () => { loader.remove(); html.classList.add("loaded"); if (lenis) lenis.start(); ScrollTrigger.refresh(); setTimeout(handoff, 900); },
     });
-    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 1.75, ease: "power2.inOut" }, 0.1)
-      .add(fly, 2.5)
-      .to(loader, { yPercent: -100, duration: 0.85, ease: "power4.inOut" }, 2.55)
-      .to(heroWords, { yPercent: 0, rotateZ: 0, filter: "blur(0px)", duration: 1.1, ease: "power4.out", stagger: 0.035 }, 2.75)
-      .add(() => { startRoll(); }, 3.35);
+    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 1.75 + W0 + TURN, ease: "power2.inOut" }, 0.1)
+      .add(startTurn, 1.9 + W0)
+      .add(() => { endTurn(); fly(); }, 2.5 + W0 + TURN)
+      .to(loader, { yPercent: -100, duration: 0.85, ease: "power4.inOut" }, 2.55 + W0 + TURN)
+      .to(heroWords, { yPercent: 0, rotateZ: 0, filter: "blur(0px)", duration: 1.1, ease: "power4.out", stagger: 0.035 }, 2.75 + W0 + TURN)
+      .add(() => { startRoll(); }, 3.35 + W0 + TURN);
 
-    /* Hard stop: whatever happens, the page is visible after 4.5 s */
-    setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); handoff(); } }, 5600);
+    /* Hard stop: whatever happens, the page is visible soon after */
+    setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); handoff(); } }, 6600 + TURN * 1000);
   }
 
   function startRoll() {
