@@ -88,7 +88,7 @@
     const heroLetters = Array.from(document.querySelectorAll(".hero__word")).flatMap(splitLetters);
     const heroWords = heroLetters;
     const rollWords = document.querySelectorAll("[data-roll] span");
-    gsap.set(heroWords, { yPercent: 110, rotateZ: 6, filter: "blur(6px)" });
+    gsap.set(heroWords, { opacity: 0 });
     gsap.set(rollWords, { yPercent: 110 });
     if (lenis) lenis.stop();
 
@@ -126,8 +126,8 @@
       /* the curtain speeds up as it leaves, so its edge never lingers under the top bar */
       .to(loader, { yPercent: -101, duration: 0.75, ease: "power3.in" }, 2.85 + W0 + TURN - Q)
       .add(finish, 3.72 + W0 + TURN - Q)
-      .to(heroWords, { yPercent: 0, rotateZ: 0, filter: "blur(0px)", duration: 1.1, ease: "power4.out", stagger: 0.035 }, 3.05 + W0 + TURN - Q)
-      .add(() => { startRoll(); }, 3.65 + W0 + TURN - Q);
+      .add(writeName(), 3.58 + W0 + TURN - Q)   /* the curtain has just cleared */
+      .add(() => { startRoll(); }, 4.85 + W0 + TURN - Q);   /* after the name is written */
 
     /* Hard stop: whatever happens, the page is visible soon after */
     setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); handoff(); } }, 7000 + TURN * 1000);
@@ -757,6 +757,43 @@
       card.addEventListener("pointerleave", () => { rx(0); ry(0); });
       gsap.set(card, { transformPerspective: 1400 });
     });
+  }
+
+  /* ---------- hero name: written word by word by a pen of light ----------
+     Each word gets its own pass: a glowing pen runs along it, every letter ignites (teal glow, blur, lift)
+     just behind the pen and cools to white; after the second word one shimmer runs over the whole name. */
+  function writeName() {
+    const tl = gsap.timeline();
+    const h = document.querySelector(".hero__name");
+    const words = Array.from(document.querySelectorAll(".hero__word"));
+    if (!h || !words.length) return tl;
+    const pen = document.createElement("i"); pen.className = "hero__pen"; pen.setAttribute("aria-hidden", "true"); h.appendChild(pen);
+    const GLOW = "0 0 16px rgba(120, 255, 236, 0.95), 0 0 46px rgba(55, 214, 195, 0.75)";
+    const COOL = "0 0 0px rgba(120, 255, 236, 0), 0 0 0px rgba(55, 214, 195, 0)";
+    const STEP = 0.075, GAP = 0.25;   /* seconds per letter, pause between the two words */
+    let at = 0;
+    words.forEach((w) => {
+      const letters = Array.from(w.querySelectorAll(".hero__ch"));
+      const run = letters.length * STEP + 0.12;
+      tl.add(() => {   /* measured at play time, so fonts and layout are final */
+        const hr = h.getBoundingClientRect(), wr = w.getBoundingClientRect();
+        const ph = wr.height * 0.74;
+        gsap.set(pen, { x: wr.left - hr.left - 6, y: wr.top - hr.top + (wr.height - ph) / 2, height: ph, opacity: 0 });
+        gsap.timeline()
+          .to(pen, { opacity: 1, duration: 0.08 })
+          .to(pen, { x: wr.right - hr.left + 4, duration: run, ease: "none" }, 0)
+          .to(pen, { opacity: 0, duration: 0.25, ease: "power2.out" }, run - 0.05);
+      }, at);
+      tl.fromTo(letters,
+        { opacity: 0, yPercent: 28, scale: 1.22, filter: "blur(12px)", color: "#e6fffb", textShadow: GLOW },
+        { opacity: 1, yPercent: 0, scale: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out", stagger: STEP }, at + 0.04);
+      tl.to(letters, { color: getComputedStyle(h).color, textShadow: COOL, duration: 0.9, ease: "power2.out", stagger: STEP }, at + 0.5);
+      at += run + GAP;
+    });
+    const all = words.flatMap((w) => Array.from(w.querySelectorAll(".hero__ch")));
+    tl.to(all, { keyframes: [{ textShadow: "0 0 14px rgba(160, 255, 240, 0.8), 0 0 30px rgba(55, 214, 195, 0.45)", duration: 0.22 }, { textShadow: COOL, duration: 0.5 }], stagger: 0.035, ease: "power1.inOut" }, at + 0.55);
+    tl.add(() => { gsap.set(all, { clearProps: "color,textShadow,filter,transform,scale" }); pen.remove(); });
+    return tl;
   }
 
   /* ---------- hero name: per-letter ---------- */

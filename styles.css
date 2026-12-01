@@ -1354,3 +1354,13 @@ html.intro-quick .plogo__all { opacity: 1; }
 html.intro-quick .plogo__donly, html.intro-quick .plogo__pen, html.intro-quick .plogo__ring, html.intro-quick .plogo__flash, html.intro-quick .plogo__flare, html.intro-quick .plogo__spark { opacity: 0; }
 html.intro-quick .plogo { animation: plogo-quick 0.35s ease-out both, plogo-bye 0.5s 7s forwards; }
 @keyframes plogo-quick { from { opacity: 0; } to { opacity: 1; } }
+
+/* Hero name written word by word: letters can move on their own, glow is not clipped, and a pen of light leads each word */
+.hero__ch { display: inline-block; will-change: transform, opacity, filter; }
+.hero__line { overflow: visible; }
+.hero__pen { position: absolute; left: 0; top: 0; width: 4px; border-radius: 4px; pointer-events: none; opacity: 0; z-index: 3;
+  background: linear-gradient(180deg, transparent, #f2fffd 18%, #9ff8ec 50%, #f2fffd 82%, transparent);
+  box-shadow: 0 0 12px 3px rgba(120, 255, 236, 0.85), 0 0 40px 10px rgba(55, 214, 195, 0.45); }
+.hero__pen::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(230, 255, 251, 0.85), rgba(55, 214, 195, 0.25) 45%, transparent 75%); filter: blur(2px); }
+html.no-motion .hero__pen { display: none; }
