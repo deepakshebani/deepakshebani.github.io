@@ -1457,8 +1457,20 @@ html.no-motion .dslogo__live { display: none; }
 .about__liquid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; pointer-events: none; filter: grayscale(1) contrast(1.08) brightness(1.02); }
 .about__photo.is-liquid .about__liquid { opacity: 1; }
 html.no-motion .about__liquid { display: none; }
-/* hover re-write: the still steel mark is shown while it is written (sharp pen, no blur), then the live metal returns */
-.dslogo__pen { filter: none; stroke: #f2f6fa; stroke-width: 6; }
-.dslogo.is-live.is-writing .dslogo__live { opacity: 0; transition-duration: 0.15s; }
-.dslogo.is-live.is-writing .dslogo__3d svg { opacity: 1; transition-duration: 0.15s; }
 .dslogo.is-live .dslogo__live, .dslogo.is-live .dslogo__3d svg { transition-duration: 0.45s; }
+
+/* ---------- no pen writing (5 Dec): the liquid metal mark arrives whole, from its top left corner, turning flat as it lands ---------- */
+.plogo__pen, .dslogo__pen { display: none; }
+.plogo__donly, .dslogo__donly, .dslogo.is-in .dslogo__donly { animation: none; opacity: 0; }
+.plogo__all, .dslogo.is-in .dslogo__all { animation: none; opacity: 1; }
+.plogo svg { transform-origin: 22% 22%;
+  -webkit-mask-image: linear-gradient(135deg, #000 44%, transparent 56%), radial-gradient(closest-side, #000 80%, transparent 100%); mask-image: linear-gradient(135deg, #000 44%, transparent 56%), radial-gradient(closest-side, #000 80%, transparent 100%);
+  -webkit-mask-size: 300% 300%, 100% 100%; mask-size: 300% 300%, 100% 100%; -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.plogo:not(.is-flying) svg { animation: logo-arrive 1.5s 0.25s cubic-bezier(0.35, 0.1, 0.2, 1) both; }
+html.intro-quick .plogo svg, html.no-motion .plogo svg { animation: none !important; }
+@keyframes logo-arrive {
+  0% { opacity: 0; transform: perspective(700px) rotateX(-34deg) rotateY(34deg) scale(0.8); -webkit-mask-position: 100% 100%, 0 0; mask-position: 100% 100%, 0 0; }
+  18% { opacity: 1; }
+  100% { opacity: 1; transform: perspective(700px) rotateX(0deg) rotateY(0deg) scale(1); -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
+}

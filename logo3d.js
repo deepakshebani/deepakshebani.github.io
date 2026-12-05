@@ -20,6 +20,9 @@
     uniform vec2 uPx;
     uniform float uHover;      /* 0..1 while the pointer is on the logo: a stronger metal glow */
     uniform float uGlint;      /* 0..1 once: a bar of light crossing the metal; below 0 = none */
+    uniform float uFade;       /* 1 = shown; falls to 0 as the mark fades out before it arrives again */
+    uniform float uReveal;     /* 0..1: the mark arrives from its top left corner; below 0 = fully shown */
+    uniform float uPour;       /* extra band travel while it arrives, so the metal pours in */
     uniform vec3 uTint;        /* the page accent: colours the glow and the rim light */
     float height(vec2 uv) { float raw = sqrt(max(0.0, 1.0 - texture2D(uEdge, uv).r)); return 1.0 - exp(-raw * 5.0); }
     /* one liquid-metal band: a wide white pool, a sharp fall to black, then a slow silver rise */
@@ -48,7 +51,7 @@
       float t = uv.x * 0.55 + uv.y * 0.95;
       t += flow(uv * 2.2, uTime * 0.55) * 0.16;
       t += bulge * bulge * 0.55 + (hx - hy) * 0.8;
-      t += dot(uTilt, vec2(0.16, 0.12)) + uTime * 0.05;
+      t += dot(uTilt, vec2(0.16, 0.12)) + uTime * 0.05 + uPour;
       float rep = 1.55;
       float disp = 0.016 + 0.04 * slope + 0.016 * uHover;   /* the colours split where the metal curves: orange and blue fringes */
       vec3 metal = vec3(band(t * rep - disp), band(t * rep - disp * 0.3), band(t * rep + disp * 1.3));
@@ -67,6 +70,13 @@
       vec3 wall = mix(vec3(0.025, 0.03, 0.04), vec3(0.24, 0.27, 0.32), band(t * rep + 0.3));
       vec3 col = glow * (1.0 - side) + wall * side + metal * m;
       if (uGlint >= 0.0) { float gb = (uv.x + uv.y * 0.45 - mix(-0.35, 1.75, uGlint)) / 0.085; col += vec3(0.9, 0.95, 1.0) * exp(-gb * gb) * m * 0.6; }
+      if (uReveal >= 0.0) {                                 /* a diagonal front runs from the top left corner, with a line of light on its edge */
+        float rv = (uv.x + uv.y) * 0.5, front = uReveal * 1.3 - 0.1;
+        col *= 1.0 - smoothstep(front - 0.16, front, rv);
+        float e = (rv - front + 0.07) / 0.05;
+        col += vec3(0.85, 0.93, 1.0) * exp(-e * e) * m * 0.9 * (1.0 - uReveal);
+      }
+      col *= uFade;
       col = col / (1.0 + max(col - 0.82, 0.0) * 0.8);     /* soft ceiling: bright pools, never a white blob */
       gl_FragColor = vec4(col, 1.0);
     }`;
@@ -98,12 +108,17 @@
     const U = (n) => gl.getUniformLocation(prog, n);
     gl.uniform1i(U("uBase"), 0); gl.uniform1i(U("uEdge"), 1);
     gl.uniform2f(U("uPx"), 2 / imgs[1].naturalWidth, 2 / imgs[1].naturalHeight);
+    const uFade = U("uFade"), uReveal = U("uReveal"), uPour = U("uPour");
     const uTime = U("uTime"), uTilt = U("uTilt"), uTint = U("uTint"), uHover = U("uHover"), uGlint = U("uGlint");
     let hover = 0, hoverTo = 0, glintT0 = -1e9;
     logo.addEventListener("pointerenter", () => { hoverTo = 1; }); logo.addEventListener("pointerleave", () => { hoverTo = 0; });
     window.LogoGlint = () => { glintT0 = performance.now(); };
     /* the written mark is a still of this shader at rest (time 0, no tilt, no hover). Each time the live metal takes over it starts from that same frame and eases into motion, so the two never jump */
-    let clock0 = null, gain = 0;
+    let clock0 = null, gain = 0, playT0 = -1e9;
+    /* hover: the mark fades out, then arrives again from its top left corner, turning flat as it lands */
+    const OUT = 280, IN = 1400;
+    window.LogoPlay = () => { const n = performance.now(); if (n - playT0 > OUT + IN) playT0 = n; };
+    cv.style.transformOrigin = "22% 22%";
     window.LogoSync = () => { clock0 = null; gain = 0; hover = 0; };
     const tint = [0.22, 0.84, 0.76], tintTo = tint.slice();
     const readTint = () => { const h = (logo.style.getPropertyValue("--accent") || "#37d6c3").trim(); if (/^#[0-9a-f]{6}$/i.test(h)) for (let i = 0; i < 3; i++) tintTo[i] = parseInt(h.slice(1 + i * 2, 3 + i * 2), 16) / 255; };
@@ -126,6 +141,11 @@
       if (ct > 0.5) gain += (1 - gain) * 0.02;
       gl.uniform1f(uTime, ct); gl.uniform2f(uTilt, sx * gain, sy * gain); gl.uniform3f(uTint, tint[0], tint[1], tint[2]);
       if (ct > 0.5) hover += (hoverTo - hover) * 0.06; gl.uniform1f(uHover, hover);
+      const pe = t - playT0; let fade = 1, rev = -1, pour = 0, tf = "";
+      if (pe < OUT) { const p = pe / OUT; fade = 1 - p; tf = "scale(" + (1 - 0.16 * p).toFixed(3) + ")"; }
+      else if (pe < OUT + IN) { const r = (pe - OUT) / IN, k = Math.pow(1 - r, 3); rev = 1 - k; pour = k * 0.5; tf = "perspective(220px) rotateX(" + (-34 * k).toFixed(2) + "deg) rotateY(" + (34 * k).toFixed(2) + "deg) scale(" + (1 - 0.16 * k).toFixed(3) + ")"; }
+      gl.uniform1f(uFade, fade); gl.uniform1f(uReveal, rev); gl.uniform1f(uPour, pour);
+      if (cv.style.transform !== tf) cv.style.transform = tf;
       const g = (t - glintT0) / 750; gl.uniform1f(uGlint, g >= 0 && g <= 1 ? g : -1);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (!shown) { shown = true; logo.classList.add("is-live"); }

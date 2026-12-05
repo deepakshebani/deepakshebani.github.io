@@ -548,12 +548,8 @@
     if (!el) return;
     const box = el.querySelector(".dslogo__3d");
     if (html.classList.contains("no-motion")) return;
-    /* hover: the mark is written again, crisp, then the live metal comes back with a bar of light across it */
-    let wt = 0;
-    const play = () => {
-      el.classList.remove("is-in"); void el.getBoundingClientRect(); el.classList.add("is-in", "is-writing");
-      clearTimeout(wt); wt = setTimeout(() => { if (window.LogoSync) window.LogoSync(); el.classList.remove("is-writing"); if (window.LogoGlint) window.LogoGlint(); }, 2250);
-    };
+    /* hover: the live metal fades out and arrives again from its top left corner (logo3d.js) */
+    const play = () => { if (window.LogoPlay) window.LogoPlay(); };
     el.addEventListener("pointerenter", play);
     if (coarse) { el.classList.add("is-idle"); return; }
     let raf = 0, tx = 0, ty = 0;
