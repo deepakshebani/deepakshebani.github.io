@@ -55,7 +55,17 @@
       metal = mix(metal, metal * vec3(0.93, 0.96, 1.0), 0.6);   /* a cool silver cast */
       float rim = pow(clamp(slope, 0.0, 1.0), 1.5);
       metal += (vec3(0.16) + uTint * 0.22) * rim * (0.6 + 0.6 * uHover);   /* a thin accent-tinted light on the bevel */
-      vec3 col = glow + metal * m;
+      /* depth: light from the top left brightens the facing bevels and shades the far ones */
+      float lit = clamp((hx * 0.6 + hy * 0.7) * 5.0, -1.0, 1.0);
+      metal *= 1.0 + 0.5 * lit;
+      metal += vec3(0.32) * max(lit, 0.0) * max(lit, 0.0);
+      /* thickness: the letters are pushed back into a dark steel side wall, which shifts a little with the pointer */
+      vec2 o = vec2(0.020 - uTilt.x * 0.010, 0.028 + uTilt.y * 0.010);
+      float side = 0.0;
+      for (int i = 1; i <= 6; i++) side = max(side, smoothstep(0.02, 0.14, height(uv - o * float(i) / 6.0)));
+      side *= 1.0 - m;
+      vec3 wall = mix(vec3(0.025, 0.03, 0.04), vec3(0.24, 0.27, 0.32), band(t * rep + 0.3));
+      vec3 col = glow * (1.0 - side) + wall * side + metal * m;
       if (uGlint >= 0.0) { float gb = (uv.x + uv.y * 0.45 - mix(-0.35, 1.75, uGlint)) / 0.085; col += vec3(0.9, 0.95, 1.0) * exp(-gb * gb) * m * 0.6; }
       col = col / (1.0 + max(col - 0.82, 0.0) * 0.8);     /* soft ceiling: bright pools, never a white blob */
       gl_FragColor = vec4(col, 1.0);
@@ -92,6 +102,9 @@
     let hover = 0, hoverTo = 0, glintT0 = -1e9;
     logo.addEventListener("pointerenter", () => { hoverTo = 1; }); logo.addEventListener("pointerleave", () => { hoverTo = 0; });
     window.LogoGlint = () => { glintT0 = performance.now(); };
+    /* the written mark is a still of this shader at rest (time 0, no tilt, no hover). Each time the live metal takes over it starts from that same frame and eases into motion, so the two never jump */
+    let clock0 = null, gain = 0;
+    window.LogoSync = () => { clock0 = null; gain = 0; hover = 0; };
     const tint = [0.22, 0.84, 0.76], tintTo = tint.slice();
     const readTint = () => { const h = (logo.style.getPropertyValue("--accent") || "#37d6c3").trim(); if (/^#[0-9a-f]{6}$/i.test(h)) for (let i = 0; i < 3; i++) tintTo[i] = parseInt(h.slice(1 + i * 2, 3 + i * 2), 16) / 255; };
     setInterval(readTint, 400);
@@ -108,8 +121,11 @@
       last = t;
       sx += (tx - sx) * 0.08; sy += (ty - sy) * 0.08;
       for (let i = 0; i < 3; i++) tint[i] += (tintTo[i] - tint[i]) * 0.06;
-      gl.uniform1f(uTime, t / 1000); gl.uniform2f(uTilt, sx, sy); gl.uniform3f(uTint, tint[0], tint[1], tint[2]);
-      hover += (hoverTo - hover) * 0.14; gl.uniform1f(uHover, hover);
+      if (clock0 === null) clock0 = t;
+      const ct = (t - clock0) / 1000;
+      if (ct > 0.5) gain += (1 - gain) * 0.02;
+      gl.uniform1f(uTime, ct); gl.uniform2f(uTilt, sx * gain, sy * gain); gl.uniform3f(uTint, tint[0], tint[1], tint[2]);
+      if (ct > 0.5) hover += (hoverTo - hover) * 0.06; gl.uniform1f(uHover, hover);
       const g = (t - glintT0) / 750; gl.uniform1f(uGlint, g >= 0 && g <= 1 ? g : -1);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (!shown) { shown = true; logo.classList.add("is-live"); }

@@ -552,7 +552,7 @@
     let wt = 0;
     const play = () => {
       el.classList.remove("is-in"); void el.getBoundingClientRect(); el.classList.add("is-in", "is-writing");
-      clearTimeout(wt); wt = setTimeout(() => { el.classList.remove("is-writing"); if (window.LogoGlint) window.LogoGlint(); }, 2250);
+      clearTimeout(wt); wt = setTimeout(() => { if (window.LogoSync) window.LogoSync(); el.classList.remove("is-writing"); if (window.LogoGlint) window.LogoGlint(); }, 2250);
     };
     el.addEventListener("pointerenter", play);
     if (coarse) { el.classList.add("is-idle"); return; }
