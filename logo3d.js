@@ -1,6 +1,6 @@
 /* Live liquid metal for the corner DS logo.
-   A map of the letters blown up round, like a chrome tube, gives the shape; bands of white, black and silver are reflected in it,
-   bend round the curves and split into faint colour fringes. They drift on their own and follow the pointer.
+   A height map of the letters gives the shape and its bevels; bands of white, black and silver flow across it,
+   bend with the bevels and split into colour fringes on the curves. They drift on their own and follow the pointer.
    Idea after "Liquid Logo" by Paper (github.com/paper-design/liquid-logo, PolyForm Shield 1.0.0); this shader is written for this site.
    Falls back to the still picture when WebGL, motion or the images are missing. */
 (function () {
@@ -14,9 +14,10 @@
     precision mediump float;
     varying vec2 vUv;
     uniform sampler2D uBase;   /* the steel picture */
-    uniform sampler2D uNorm;   /* the round shape of the letters: red and green = which way the surface faces, blue = inside the letters */
+    uniform sampler2D uEdge;   /* white outside the letters, darker the deeper inside */
     uniform float uTime;
     uniform vec2 uTilt;        /* pointer, -1..1 */
+    uniform vec2 uPx;
     uniform float uHover;      /* 0..1 while the pointer is on the logo: a stronger metal glow */
     uniform float uGlint;      /* 0..1 once: a bar of light crossing the metal; below 0 = none */
     uniform float uFade;       /* 1 = shown; falls to 0 as the mark fades out before it arrives again */
@@ -24,6 +25,7 @@
     uniform float uPour;       /* extra band travel while it arrives, so the metal pours in */
     uniform vec2 uTurn;        /* how far the block is turned while it arrives: its side walls swing round */
     uniform vec3 uTint;        /* the page accent: colours the glow and the rim light */
+    float height(vec2 uv) { float raw = sqrt(max(0.0, 1.0 - texture2D(uEdge, uv).r)); return 1.0 - exp(-raw * 5.0); }
     /* one liquid-metal band: a wide white pool, a sharp fall to black, then a slow silver rise */
     float band(float x) {
       x = fract(x);
@@ -38,40 +40,43 @@
     void main() {
       vec2 uv = (vec2(vUv.x, 1.0 - vUv.y) - vec2(0.47, 0.465)) * 1.2 + 0.5;   /* the mark sits a little smaller, up and left: room for its thickness */
       vec3 base = texture2D(uBase, uv).rgb;
-      vec3 nt = texture2D(uNorm, uv).rgb;
-      float m = smoothstep(0.35, 0.65, nt.b);
-      /* the letters are round like a blown chrome tube. Turning with the pointer moves what the surface reflects */
-      vec2 nxy = nt.rg * 2.0 - 1.0 + vec2(uTilt.x, -uTilt.y) * 0.16 + uTurn * 1.4;
-      float nl = max(1.0, length(nxy) / 0.995); nxy /= nl;
-      float nz = sqrt(max(0.0004, 1.0 - dot(nxy, nxy)));
+      float h = height(uv);
+      float hx = height(uv + vec2(uPx.x, 0.0)) - height(uv - vec2(uPx.x, 0.0));
+      float hy = height(uv + vec2(0.0, uPx.y)) - height(uv - vec2(0.0, uPx.y));
+      float slope = clamp(length(vec2(hx, hy)) * 9.0, 0.0, 1.0);
+      float m = smoothstep(0.02, 0.14, h);
       float lum = dot(base, vec3(0.3, 0.55, 0.15));
       vec3 glow = mix(uTint, vec3(0.82, 0.9, 1.0), 0.55 * uHover) * lum * (0.9 + 1.5 * uHover) * (1.0 - m);   /* the halo around the letters takes the accent */
-      /* chrome: where the surface faces picks a band of white, black or silver. The bands drift like liquid and follow the pointer */
-      float t = flow(uv * 2.2, uTime * 0.55) * 0.07 + uTime * 0.03 + uPour;
-      float x = 0.5 + (nxy.x * 0.5 + nxy.y * 0.85) * 0.75 + t;
-      float disp = 0.003 + 0.008 * (1.0 - nz) + 0.006 * uHover;   /* the colours split a little where the metal curves away */
-      vec3 metal = vec3(band(x - disp), band(x - disp * 0.3), band(x + disp * 1.3));
+      /* the bands run on a diagonal, bend with the bevel like liquid hugging an edge, drift with time and follow the pointer */
+      float bulge = 1.0 - h;
+      float t = uv.x * 0.55 + uv.y * 0.95;
+      t += flow(uv * 2.2, uTime * 0.55) * 0.16;
+      t += bulge * bulge * 0.55 + (hx - hy) * 0.8;
+      t += dot(uTilt, vec2(0.16, 0.12)) + uTime * 0.05 + uPour;
+      float rep = 1.55;
+      float disp = 0.016 + 0.04 * slope + 0.016 * uHover;   /* the colours split where the metal curves: orange and blue fringes */
+      vec3 metal = vec3(band(t * rep - disp), band(t * rep - disp * 0.3), band(t * rep + disp * 1.3));
       metal = mix(metal, metal * vec3(0.93, 0.96, 1.0), 0.6);   /* a cool silver cast */
-      float spec = pow(max(dot(vec3(nxy, nz), vec3(-0.4505, -0.6007, 0.6607)), 0.0), 40.0);   /* one hard light from the top left */
-      float rim = (1.0 - nz) * (1.0 - nz) * (1.0 - nz);
-      metal += vec3(0.10) * nz + vec3(0.9) * spec + (vec3(0.2) + uTint * 0.2) * rim * (1.0 + 0.6 * uHover);
-      /* thickness: the round letters stand on a solid block. Its side runs back to the lower right, swings with the pointer and turns with the block */
+      float rim = pow(clamp(slope, 0.0, 1.0), 1.5);
+      metal += (vec3(0.16) + uTint * 0.22) * rim * (0.6 + 0.6 * uHover);   /* a thin accent-tinted light on the bevel */
+      /* depth: light from the top left brightens the facing bevels and shades the far ones */
+      float lit = clamp((hx * 0.6 + hy * 0.7) * 5.0, -1.0, 1.0);
+      metal *= 1.0 + 0.5 * lit;
+      metal += vec3(0.32) * max(lit, 0.0) * max(lit, 0.0);
+      /* thickness: the letters are a solid block. Its side wall runs back to the lower right, swings with the pointer and turns with the block */
       vec2 o = vec2(0.070 - uTilt.x * 0.035 - uTurn.x, 0.095 + uTilt.y * 0.035 - uTurn.y);
-      float side = 0.0, dep = 0.0; vec2 wn = vec2(0.0);
-      for (int i = 1; i <= 12; i++) {
-        vec3 s3 = texture2D(uNorm, uv - o * float(i) / 12.0).rgb;
-        float s = smoothstep(0.35, 0.65, s3.b), gain = max(s - side, 0.0);   /* the first bit of letter met on the way back */
-        wn += (s3.rg * 2.0 - 1.0) * gain;
-        dep += (1.0 - side) / 12.0;                           /* how far back this bit of the side is */
+      float side = 0.0, dep = 0.0;
+      for (int i = 1; i <= 24; i++) {
+        float s = smoothstep(0.02, 0.14, height(uv - o * float(i) / 24.0));
+        dep += (1.0 - side) / 24.0;                          /* how far back this bit of wall is; fine steps and a soft count keep the wall smooth */
         side = max(side, s);
       }
       dep = clamp(dep, 0.0, 1.0);
       side *= 1.0 - m;
-      /* the side is smooth chrome: bright where it leaves the face, a soft bar of light half way back, dark at the far edge */
-      float facing = clamp(-(wn.x * 0.45 + wn.y * 0.75) / (length(wn) + 0.0001), 0.0, 1.0);
-      float bar = (dep - 0.55) / 0.17;
-      float wv = 0.10 + 0.55 * pow(1.0 - dep, 1.5) + 0.42 * exp(-bar * bar) * (0.45 + 0.55 * facing);
-      vec3 wall = wv * vec3(0.86, 0.92, 1.0) + vec3(0.5, 0.56, 0.62) * (1.0 - smoothstep(0.0, 0.16, dep)) * 0.3;
+      vec2 od = normalize(o + 0.0001);
+      float streak = band(dot(uv, vec2(-od.y, od.x)) * 2.6 + t * 0.35 + 0.3);   /* reflections run along the wall, like brushed steel seen from the side */
+      vec3 wall = mix(vec3(0.05, 0.06, 0.08), vec3(0.62, 0.68, 0.78), streak) * mix(0.95, 0.16, dep);
+      wall += vec3(0.5, 0.56, 0.62) * (1.0 - smoothstep(0.0, 0.2, dep)) * 0.5;   /* a bright lip where the wall meets the face */
       vec3 col = glow * (1.0 - side) + wall * side + metal * m;
       if (uGlint >= 0.0) { float gb = (uv.x + uv.y * 0.45 - mix(-0.35, 1.75, uGlint)) / 0.085; col += vec3(0.9, 0.95, 1.0) * exp(-gb * gb) * m * 0.6; }
       if (uReveal >= 0.0) {                                 /* a diagonal front runs from the top left corner, with a line of light on its edge */
@@ -110,7 +115,8 @@
     };
     tex(imgs[0], 0); tex(imgs[1], 1);
     const U = (n) => gl.getUniformLocation(prog, n);
-    gl.uniform1i(U("uBase"), 0); gl.uniform1i(U("uNorm"), 1);
+    gl.uniform1i(U("uBase"), 0); gl.uniform1i(U("uEdge"), 1);
+    gl.uniform2f(U("uPx"), 2 / imgs[1].naturalWidth, 2 / imgs[1].naturalHeight);
     const uFade = U("uFade"), uReveal = U("uReveal"), uPour = U("uPour"), uTurn = U("uTurn");
     const uTime = U("uTime"), uTilt = U("uTilt"), uTint = U("uTint"), uHover = U("uHover"), uGlint = U("uGlint");
     let hover = 0, hoverTo = 0, glintT0 = -1e9;
@@ -127,7 +133,7 @@
     const readTint = () => { const h = (logo.style.getPropertyValue("--accent") || "#37d6c3").trim(); if (/^#[0-9a-f]{6}$/i.test(h)) for (let i = 0; i < 3; i++) tintTo[i] = parseInt(h.slice(1 + i * 2, 3 + i * 2), 16) / 255; };
     setInterval(readTint, 400);
 
-    const size = () => { const r = host.getBoundingClientRect(), px = 2 /* drawn at twice the size and scaled down: the sharp reflections stay clean on a small mark */, s = Math.max(48, Math.round(Math.max(r.width, r.height) * px * 1.25)); if (cv.width !== s) { cv.width = cv.height = s; gl.viewport(0, 0, s, s); } };
+    const size = () => { const r = host.getBoundingClientRect(), px = Math.max(2, Math.min(window.devicePixelRatio || 1, 3)) /* drawn at least twice the size and scaled down: clean edges on a small mark */, s = Math.max(48, Math.round(Math.max(r.width, r.height) * px * 1.25)); if (cv.width !== s) { cv.width = cv.height = s; gl.viewport(0, 0, s, s); } };
     host.appendChild(cv); size();
     window.addEventListener("resize", size);
 
@@ -157,7 +163,7 @@
   }
 
   /* wait until the intro has landed, so the logo's own writing is never disturbed and start-up stays quick */
-  const go = () => Promise.all([load("assets/logo-ds-metal.jpg"), load("assets/logo-ds-normal.png")]).then(start).catch(() => {});
+  const go = () => Promise.all([load("assets/logo-ds-metal.jpg"), load("assets/logo-ds-edge.png")]).then(start).catch(() => {});
   const wait = () => { if (document.documentElement.classList.contains("loaded")) setTimeout(go, 2600); else setTimeout(wait, 300); };
   wait();
 })();
