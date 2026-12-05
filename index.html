@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.png" type="image/png">
-<link rel="preload" as="image" href="assets/logo-ds.jpg">
-<link rel="preload" as="image" href="assets/logo-d.jpg">
+<link rel="preload" as="image" href="assets/logo-ds-metal.jpg">
+<link rel="preload" as="image" href="assets/logo-d-metal.jpg">
 <script>try{if(sessionStorage.getItem("dsIntro")==="1")document.documentElement.classList.add("intro-quick")}catch(e){}</script>
 <script>(function(){var d=document.documentElement;if(/motion=off/.test(location.search)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("intro","intro-film");setTimeout(function(){d.classList.remove("intro","intro-film")},9000)})()</script>
 <link rel="stylesheet" href="styles.css">
@@ -39,8 +39,8 @@
         <mask id="pl-d" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320"><path class="plogo__w plogo__w--1" pathLength="1" d="M66 26 V236"/><path class="plogo__w plogo__w--2" pathLength="1" d="M34 34 H150 C246 34 246 232 150 232 H30"/></mask>
         <mask id="pl-s" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320"><rect class="plogo__all" width="320" height="320" fill="#fff"/><path class="plogo__w plogo__w--3" pathLength="1" d="M272 122 C276 96 262 66 208 62 C150 60 128 118 176 148 C210 168 268 180 272 222 C274 262 240 286 200 284 C160 282 128 268 114 246"/></mask>
       </defs>
-      <image class="plogo__donly" href="assets/logo-d.jpg" width="320" height="320" mask="url(#pl-d)"/>
-      <image href="assets/logo-ds.jpg" width="320" height="320" mask="url(#pl-s)"/>
+      <image class="plogo__donly" href="assets/logo-d-metal.jpg" width="320" height="320" mask="url(#pl-d)"/>
+      <image href="assets/logo-ds-metal.jpg" width="320" height="320" mask="url(#pl-s)"/>
       <path class="plogo__pen plogo__pen--1" pathLength="1" d="M66 26 V236"/><path class="plogo__pen plogo__pen--2" pathLength="1" d="M34 34 H150 C246 34 246 232 150 232 H30"/><path class="plogo__pen plogo__pen--3" pathLength="1" d="M272 122 C276 96 262 66 208 62 C150 60 128 118 176 148 C210 168 268 180 272 222 C274 262 240 286 200 284 C160 282 128 268 114 246"/>
     </svg>
 </div>
@@ -51,8 +51,8 @@
         <mask id="ds-d" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320"><path class="dslogo__w dslogo__w--1" pathLength="1" d="M66 26 V236"/><path class="dslogo__w dslogo__w--2" pathLength="1" d="M34 34 H150 C246 34 246 232 150 232 H30"/></mask>
         <mask id="ds-s" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320"><rect class="dslogo__all" width="320" height="320" fill="#fff"/><path class="dslogo__w dslogo__w--3" pathLength="1" d="M272 122 C276 96 262 66 208 62 C150 60 128 118 176 148 C210 168 268 180 272 222 C274 262 240 286 200 284 C160 282 128 268 114 246"/></mask>
       </defs>
-      <image class="dslogo__donly" href="assets/logo-d.jpg" width="320" height="320" mask="url(#ds-d)"/>
-      <image href="assets/logo-ds.jpg" width="320" height="320" mask="url(#ds-s)"/>
+      <image class="dslogo__donly" href="assets/logo-d-metal.jpg" width="320" height="320" mask="url(#ds-d)"/>
+      <image href="assets/logo-ds-metal.jpg" width="320" height="320" mask="url(#ds-s)"/>
       <path class="dslogo__pen dslogo__pen--1" pathLength="1" d="M66 26 V236"/><path class="dslogo__pen dslogo__pen--2" pathLength="1" d="M34 34 H150 C246 34 246 232 150 232 H30"/><path class="dslogo__pen dslogo__pen--3" pathLength="1" d="M272 122 C276 96 262 66 208 62 C150 60 128 118 176 148 C210 168 268 180 272 222 C274 262 240 286 200 284 C160 282 128 268 114 246"/>
     </svg>
     <i class="dslogo__shine"></i>
@@ -152,7 +152,7 @@
 
   <!-- ABOUT -->
   <section class="about" id="about">
-    <figure class="about__photo" data-image-reveal>
+    <figure class="about__photo" data-image-reveal data-cursor-label="Drag">
       <img decoding="async" src="assets/photo.jpg" width="800" height="800" alt="Deepak Shebani" loading="lazy">
     </figure>
     <div class="about__text">
@@ -704,5 +704,7 @@ really used</h2>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
 <script src="globe.js"></script>
 <script src="main.js"></script>
+<script src="logo3d.js"></script>
+<script src="liquid.js"></script>
 </body>
 </html>

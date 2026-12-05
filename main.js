@@ -267,7 +267,11 @@
       };
       if (hasGsap && !reduce && cur) {
         gsap.killTweensOf(items(cur));
-        gsap.to(items(cur), { y: -16, autoAlpha: 0, duration: 0.3, ease: "power3.in", stagger: 0.03, overwrite: true, onComplete: swap });
+        gsap.to(items(cur), { y: -16, autoAlpha: 0, duration: 0.24, ease: "power3.in", overwrite: true });
+        /* pixel blocks close over the old panel, then a jagged rift opens on the new one */
+        rift(cur, ACCENT[key], swap);
+        const tb = document.querySelector(`[data-tab="${key}"]`);
+        if (tb && section.fxPulse) { const r = tb.getBoundingClientRect(); section.fxPulse(r.left + r.width / 2, r.top + r.height / 2); }
       } else swap();
     };
     tabs.forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
@@ -544,7 +548,12 @@
     if (!el) return;
     const box = el.querySelector(".dslogo__3d");
     if (html.classList.contains("no-motion")) return;
-    const play = () => { el.classList.remove("is-in"); void el.getBoundingClientRect(); el.classList.add("is-in"); };
+    /* hover: the mark is written again, crisp, then the live metal comes back with a bar of light across it */
+    let wt = 0;
+    const play = () => {
+      el.classList.remove("is-in"); void el.getBoundingClientRect(); el.classList.add("is-in", "is-writing");
+      clearTimeout(wt); wt = setTimeout(() => { el.classList.remove("is-writing"); if (window.LogoGlint) window.LogoGlint(); }, 2250);
+    };
     el.addEventListener("pointerenter", play);
     if (coarse) { el.classList.add("is-idle"); return; }
     let raf = 0, tx = 0, ty = 0;
@@ -921,7 +930,9 @@
     });
     document.querySelectorAll("a, button").forEach((t) => {
       if (t.hasAttribute("data-cursor-label")) return;
-      t.addEventListener("pointerenter", () => gsap.to(cursor, { scale: 2.2, duration: 0.35 }));
+      /* the cursor disc steps aside on the logo: it used to cover the whole mark */
+      const big = t.hasAttribute("data-dslogo") ? 0 : 2.2;
+      t.addEventListener("pointerenter", () => gsap.to(cursor, { scale: big, duration: big ? 0.35 : 0.18 }));
       t.addEventListener("pointerleave", () => gsap.to(cursor, { scale: 1, duration: 0.35 }));
     });
     document.addEventListener("pointerdown", () => gsap.to(cursor, { scale: 0.7, duration: 0.15 }));
@@ -950,6 +961,141 @@
     const hero = document.querySelector(".hero");
     hero.addEventListener("pointermove", (e) => window.Globe.setPointer(e.clientX, e.clientY, true));
     hero.addEventListener("pointerleave", (e) => window.Globe.setPointer(e.clientX, e.clientY, false));
+  }
+
+  /* ---------- dot matrix reveal: screenshots and the photo grow out of dots, like the globe ---------- */
+  function initDots() {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const im = e.target; io.unobserve(im);
+      const run = () => { im.classList.add("is-dots"); im.addEventListener("animationend", () => im.classList.remove("is-dots"), { once: true }); setTimeout(() => im.classList.remove("is-dots"), 1600); };
+      if (im.complete && im.naturalWidth) run(); else im.addEventListener("load", run, { once: true });
+    }), { threshold: 0.15 });
+    /* panels behind a tab get the rift instead */
+    document.querySelectorAll(".device img, .about__photo img").forEach((im) => { if (!im.closest("[data-panel][hidden]")) io.observe(im); });
+  }
+
+  /* ---------- warped grid: a faint grid behind a section that bends around the cursor and ripples on a click ---------- */
+  function initGrid() {
+    document.querySelectorAll(".work, .skills").forEach((sec) => {
+      const wrap = document.createElement("div"), cv = document.createElement("canvas");
+      wrap.className = "fxgrid"; wrap.setAttribute("aria-hidden", "true"); wrap.appendChild(cv); sec.prepend(wrap);
+      const ctx = cv.getContext("2d"); if (!ctx) return;
+      const G = 56, STEP = 14;
+      let W = 0, H = 0, mx = 0, my = 0, sx = 0, sy = 0, amp = 0, inside = false, raf = 0, seen = false, pulses = [], lastT = 0;
+      const warp = (x, y, out) => {
+        let dx = 0, dy = 0;
+        if (amp > 0.01) { const ax = x - sx, ay = y - sy, d2 = ax * ax + ay * ay; if (d2 < 90000) { const k = amp * 24 * Math.exp(-d2 / 15000) / (Math.sqrt(d2) + 1); dx += ax * k; dy += ay * k; } }
+        for (let i = 0; i < pulses.length; i++) { const p = pulses[i], ax = x - p.x, ay = y - p.y, d = Math.sqrt(ax * ax + ay * ay) + 1, q = (d - p.r) / 44; if (q > -3 && q < 3) { const k = p.a * 15 * Math.exp(-q * q) / d; dx += ax * k; dy += ay * k; } }
+        out[0] = x + dx; out[1] = y + dy;
+      };
+      const pt = [0, 0];
+      const path = () => {
+        ctx.beginPath();
+        const x0 = ((W % G) / 2), y0 = ((H % G) / 2);
+        for (let x = x0; x <= W; x += G) { warp(x, 0, pt); ctx.moveTo(pt[0], pt[1]); for (let y = STEP; y <= H + STEP; y += STEP) { warp(x, y, pt); ctx.lineTo(pt[0], pt[1]); } }
+        for (let y = y0; y <= H; y += G) { warp(0, y, pt); ctx.moveTo(pt[0], pt[1]); for (let x = STEP; x <= W + STEP; x += STEP) { warp(x, y, pt); ctx.lineTo(pt[0], pt[1]); } }
+      };
+      const draw = () => {
+        ctx.clearRect(0, 0, W, H);
+        path();
+        ctx.lineWidth = 1; ctx.strokeStyle = "rgba(236,231,220,0.05)"; ctx.stroke();
+        if (amp > 0.01 || pulses.length) {
+          const col = ACCENT[sec.dataset.pillarSection] || "#ece7dc";
+          const lit = (x, y, r, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.globalAlpha = a; ctx.strokeStyle = g; ctx.stroke(); };
+          if (amp > 0.01) lit(sx, sy, 240, 0.42 * amp);
+          pulses.forEach((p) => lit(p.x, p.y, p.r + 90, 0.3 * p.a));
+          ctx.globalAlpha = 1;
+        }
+      };
+      const size = () => {
+        W = cv.width = Math.max(2, wrap.clientWidth); H = cv.height = Math.max(2, Math.min(window.innerHeight, wrap.clientHeight)); cv.style.height = H + "px";
+        /* warm-up: one nearly invisible lit pass now, while the section is still off screen, so the first real one costs nothing */
+        sx = W / 2; sy = H / 2; amp = 0.02; draw(); amp = 0; draw();
+      };
+      const tick = (t) => {
+        raf = 0;
+        const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016); lastT = t;
+        sx += (mx - sx) * 0.2; sy += (my - sy) * 0.2;
+        amp += ((inside ? 1 : 0) - amp) * 0.12;
+        pulses = pulses.filter((p) => { p.r += 560 * dt; p.a -= dt / 1.25; return p.a > 0; });
+        if (!inside && amp < 0.012) amp = 0;
+        draw();
+        if (seen && (pulses.length || Math.abs(mx - sx) + Math.abs(my - sy) > 0.4 || Math.abs((inside ? 1 : 0) - amp) > 0.01)) kick();
+      };
+      const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+      const local = (cx, cy) => { const r = cv.getBoundingClientRect(); return [cx - r.left, cy - r.top]; };
+      if (!coarse) {
+        sec.addEventListener("pointermove", (e) => { const p = local(e.clientX, e.clientY); mx = p[0]; my = p[1]; if (!inside) { inside = true; sx = mx; sy = my; } kick(); }, { passive: true });
+        sec.addEventListener("pointerleave", () => { inside = false; kick(); }, { passive: true });
+      }
+      sec.fxPulse = (cx, cy) => { if (!seen || !W) return; const p = local(cx, cy); if (pulses.length < 3) pulses.push({ x: p[0], y: p[1], r: 0, a: 1 }); lastT = performance.now(); kick(); };
+      sec.addEventListener("pointerdown", (e) => sec.fxPulse(e.clientX, e.clientY), { passive: true });
+      new IntersectionObserver((en) => { seen = en[0].isIntersecting; if (seen && !W) size(); }, { rootMargin: "200px" }).observe(sec);
+      let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (W) size(); }, 200); });
+    });
+  }
+
+  /* ---------- rift: pixel blocks close over the old panel, the content swaps, a jagged rift opens on the new one ---------- */
+  let riftStop = null;
+  function rift(panel, color, swap) {
+    if (riftStop) riftStop();
+    const pr = panel.getBoundingClientRect(), y0 = Math.max(pr.top, 0), W = Math.round(window.innerWidth), H = Math.round(window.innerHeight - y0);
+    if (H < 60) { swap(); return; }
+    const cv = document.createElement("canvas"); cv.className = "fxrift"; cv.setAttribute("aria-hidden", "true");
+    cv.width = W; cv.height = H; cv.style.top = y0 + "px"; cv.style.height = H + "px";
+    const ctx = cv.getContext("2d"); if (!ctx) { swap(); return; }
+    document.body.appendChild(cv);
+    const C = W < 760 ? 18 : 24, cols = Math.ceil(W / C), rows = Math.ceil(H / C), dist = new Float32Array(cols * rows), spark = new Uint8Array(cols * rows);
+    const p1 = Math.random() * 6, p2 = Math.random() * 6;
+    for (let r = 0; r < rows; r++) {
+      const cx = W / 2 + Math.sin(r * 0.33 + p1) * W * 0.05 + Math.sin(r * 0.12 + p2) * W * 0.07 + (Math.random() - 0.5) * C * 2;
+      for (let c = 0; c < cols; c++) { const i = r * cols + c; dist[i] = Math.min(1, Math.abs(c * C + C / 2 - cx) / (W * 0.62)) + Math.random() * 0.07; spark[i] = Math.random() < 0.3 ? 1 : 0; }
+    }
+    const o = { a: 0, b: 0 }, INK = "#06080b";
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      const closeAt = 1.07 - o.a * 1.14, openAt = o.b * 1.14;   /* covered: dist >= closeAt (closing) and dist > openAt (opening) */
+      for (let i = 0; i < dist.length; i++) {
+        const d = dist[i];
+        if (d < closeAt || d <= openAt) continue;
+        const edge = Math.min(d - closeAt, o.b > 0 ? d - openAt : 9);
+        ctx.fillStyle = edge < 0.05 ? (spark[i] ? "#ece7dc" : color) : edge < 0.1 && spark[i] ? color : INK;
+        ctx.fillRect((i % cols) * C, ((i / cols) | 0) * C, C + 0.5, C + 0.5);
+      }
+    };
+    let dead = false, swapped = false;
+    const doSwap = () => { if (swapped) return; swapped = true; swap(); };
+    const end = () => { if (dead) return; dead = true; gsap.killTweensOf(o); cv.remove(); if (riftStop === end) riftStop = null; };
+    riftStop = end;
+    gsap.to(o, { a: 1, duration: 0.28, ease: "power2.in", onUpdate: draw, onComplete: () => {
+      if (dead) return;
+      doSwap(); draw();
+      gsap.to(o, { b: 1, duration: 0.6, ease: "power2.out", delay: 0.05, onUpdate: draw, onComplete: end });
+    } });
+    setTimeout(end, 1800);
+  }
+
+  /* ---------- scramble: short section titles settle out of shuffled letters ---------- */
+  function initScramble() {
+    const U = "ABCDEFGHKNOPRSTUVXYZ", L = "abcdeghknopqrstuvxyz";
+    const run = (el, txt) => {
+      const o = { p: 0 }; let last = -1;
+      gsap.to(o, { p: 1, duration: 0.85, ease: "none", delay: 0.1,
+        onUpdate() {
+          const step = Math.floor(o.p * 20); if (step === last) return; last = step;
+          const done = Math.floor(o.p * (txt.length + 1)); let s = "";
+          for (let i = 0; i < txt.length; i++) { const c = txt[i]; s += i < done ? c : /[A-Z]/.test(c) ? U[(Math.random() * U.length) | 0] : /[a-z]/.test(c) ? L[(Math.random() * L.length) | 0] : c; }
+          el.textContent = s;
+        },
+        onComplete() { el.textContent = txt; } });
+    };
+    document.querySelectorAll("h2[data-motion-text='lines'] .motion-line, .pillar__index").forEach((el) => {
+      const txt = el.textContent;
+      if (el.children.length || txt.length < 3 || txt.length > 18) return;
+      ScrollTrigger.create({ trigger: el.closest("h2") || el, start: "top 88%", once: true, onEnter: () => run(el, txt) });
+    });
   }
 
   /* ---------- skills wall filter ---------- */
@@ -1054,6 +1200,9 @@
   initWall();
   initMenu();
   initAnchors();
+  initDots();
+  initGrid();
+  initScramble();
 
   window.addEventListener("load", () => ScrollTrigger.refresh());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
