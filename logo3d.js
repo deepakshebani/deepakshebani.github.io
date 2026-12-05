@@ -1,6 +1,6 @@
-/* Live 3D metal for the corner DS logo.
-   The steel picture gives the body; a height map of the letters gives real bevel normals, and a studio
-   environment is reflected off them, so glints travel over the metal and follow the pointer.
+/* Live liquid metal for the corner DS logo.
+   A height map of the letters gives the shape and its bevels; bands of white, black and silver flow across it,
+   bend with the bevels and split into colour fringes on the curves. They drift on their own and follow the pointer.
    Idea after "Liquid Logo" by Paper (github.com/paper-design/liquid-logo, PolyForm Shield 1.0.0); this shader is written for this site.
    Falls back to the still picture when WebGL, motion or the images are missing. */
 (function () {
@@ -22,14 +22,16 @@
     uniform float uGlint;      /* 0..1 once: a bar of light crossing the metal; below 0 = none */
     uniform vec3 uTint;        /* the page accent: colours the glow and the rim light */
     float height(vec2 uv) { float raw = sqrt(max(0.0, 1.0 - texture2D(uEdge, uv).r)); return 1.0 - exp(-raw * 5.0); }
-    vec3 env(vec3 r) {
-      float y = r.y;
-      vec3 c = mix(vec3(0.02, 0.03, 0.04), vec3(0.62, 0.70, 0.80), smoothstep(-0.15, 0.9, y));
-      c += vec3(1.0, 0.98, 0.94) * smoothstep(0.62, 0.9, y) * 0.55;        /* soft box overhead */
-      c += vec3(0.95, 0.78, 0.55) * smoothstep(-0.3, -0.62, y) * 0.32;    /* warm bounce from the floor */
-      c += vec3(1.0) * smoothstep(0.84, 1.0, sin(r.x * 8.0 + y * 2.5)) * 0.6;   /* strip lights that travel */
-      c *= 0.55 + 0.45 * smoothstep(0.0, 0.25, abs(y + 0.08));            /* dark horizon line, the mark of chrome */
-      return c;
+    /* one liquid-metal band: a wide white pool, a sharp fall to black, then a slow silver rise */
+    float band(float x) {
+      x = fract(x);
+      float up = smoothstep(0.0, 0.11, x);                 /* black snaps to white */
+      float fall = 1.0 - smoothstep(0.30, 0.40, x);        /* white pool ends */
+      float rise = smoothstep(0.44, 1.0, x);               /* dark steel climbs back to silver */
+      return max(up * fall, rise * rise * 0.92) * 0.96 + 0.035;
+    }
+    float flow(vec2 p, float t) {                          /* slow liquid drift, cheap */
+      return sin(p.x * 3.1 + t * 0.9 + sin(p.y * 2.3 - t * 0.6) * 1.4) * 0.5 + sin(p.y * 4.3 - t * 0.7 + sin(p.x * 2.9 + t * 0.5) * 1.2) * 0.35;
     }
     void main() {
       vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
@@ -37,21 +39,25 @@
       float h = height(uv);
       float hx = height(uv + vec2(uPx.x, 0.0)) - height(uv - vec2(uPx.x, 0.0));
       float hy = height(uv + vec2(0.0, uPx.y)) - height(uv - vec2(0.0, uPx.y));
-      vec3 n = normalize(vec3(-hx * 7.0, hy * 7.0, 1.0));
-      n.xy += uTilt * 0.38 + 0.04 * vec2(sin(uTime * 0.7 + uv.y * 9.0), cos(uTime * 0.6 + uv.x * 8.0));
-      n = normalize(n);
-      vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
-      r.x += uTime * 0.13;
+      float slope = clamp(length(vec2(hx, hy)) * 9.0, 0.0, 1.0);
       float m = smoothstep(0.02, 0.14, h);
       float lum = dot(base, vec3(0.3, 0.55, 0.15));
-      vec3 glow = mix(uTint, vec3(0.82, 0.9, 1.0), 0.55 * uHover) * lum * (0.9 + 1.5 * uHover) * (1.0 - m);                          /* the halo around the letters takes the accent */
-      float slope = clamp(length(vec2(hx, hy)) * 9.0, 0.0, 1.0);          /* bevels mirror the room; flat faces keep the brushed steel and catch only the passing lights */
-      vec3 col = glow + (base * 0.92 + env(r) * (0.06 + 0.8 * slope)) * m;
-      float rim = pow(1.0 - n.z, 2.0) * m;
-      col += (vec3(1.0) * 0.18 + uTint * 0.3) * rim;                       /* bright, accent-tinted rim on steep bevels */
-      col += (vec3(1.0) * 0.12 + uTint * 0.2) * rim * uHover;
-      if (uGlint >= 0.0) { float gb = (uv.x + uv.y * 0.45 - mix(-0.35, 1.75, uGlint)) / 0.085; col += vec3(0.9, 0.95, 1.0) * exp(-gb * gb) * m * 0.75; }
-      col = col / (1.0 + max(col - 0.7, 0.0) * 0.9);                       /* soft ceiling: bright glints, never a white blob */
+      vec3 glow = mix(uTint, vec3(0.82, 0.9, 1.0), 0.55 * uHover) * lum * (0.9 + 1.5 * uHover) * (1.0 - m);   /* the halo around the letters takes the accent */
+      /* the bands run on a diagonal, bend with the bevel like liquid hugging an edge, drift with time and follow the pointer */
+      float bulge = 1.0 - h;
+      float t = uv.x * 0.55 + uv.y * 0.95;
+      t += flow(uv * 2.2, uTime * 0.55) * 0.16;
+      t += bulge * bulge * 0.55 + (hx - hy) * 0.8;
+      t += dot(uTilt, vec2(0.16, 0.12)) + uTime * 0.05;
+      float rep = 1.55;
+      float disp = 0.016 + 0.04 * slope + 0.016 * uHover;   /* the colours split where the metal curves: orange and blue fringes */
+      vec3 metal = vec3(band(t * rep - disp), band(t * rep - disp * 0.3), band(t * rep + disp * 1.3));
+      metal = mix(metal, metal * vec3(0.93, 0.96, 1.0), 0.6);   /* a cool silver cast */
+      float rim = pow(clamp(slope, 0.0, 1.0), 1.5);
+      metal += (vec3(0.16) + uTint * 0.22) * rim * (0.6 + 0.6 * uHover);   /* a thin accent-tinted light on the bevel */
+      vec3 col = glow + metal * m;
+      if (uGlint >= 0.0) { float gb = (uv.x + uv.y * 0.45 - mix(-0.35, 1.75, uGlint)) / 0.085; col += vec3(0.9, 0.95, 1.0) * exp(-gb * gb) * m * 0.6; }
+      col = col / (1.0 + max(col - 0.82, 0.0) * 0.8);     /* soft ceiling: bright pools, never a white blob */
       gl_FragColor = vec4(col, 1.0);
     }`;
 
