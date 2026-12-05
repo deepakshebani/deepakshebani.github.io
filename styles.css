@@ -1464,13 +1464,19 @@ html.no-motion .about__liquid { display: none; }
 .plogo__donly, .dslogo__donly, .dslogo.is-in .dslogo__donly { animation: none; opacity: 0; }
 .plogo__all, .dslogo.is-in .dslogo__all { animation: none; opacity: 1; }
 .plogo svg { transform-origin: 22% 22%;
-  -webkit-mask-image: linear-gradient(135deg, #000 44%, transparent 56%), radial-gradient(closest-side, #000 80%, transparent 100%); mask-image: linear-gradient(135deg, #000 44%, transparent 56%), radial-gradient(closest-side, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(135deg, #000 44%, transparent 56%), radial-gradient(closest-side, #000 92%, transparent 100%); mask-image: linear-gradient(135deg, #000 44%, transparent 56%), radial-gradient(closest-side, #000 92%, transparent 100%);
   -webkit-mask-size: 300% 300%, 100% 100%; mask-size: 300% 300%, 100% 100%; -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   -webkit-mask-composite: source-in; mask-composite: intersect; }
 .plogo:not(.is-flying) svg { animation: logo-arrive 1.5s 0.25s cubic-bezier(0.35, 0.1, 0.2, 1) both; }
 html.intro-quick .plogo svg, html.no-motion .plogo svg { animation: none !important; }
 @keyframes logo-arrive {
-  0% { opacity: 0; transform: perspective(700px) rotateX(-34deg) rotateY(34deg) scale(0.8); -webkit-mask-position: 100% 100%, 0 0; mask-position: 100% 100%, 0 0; }
+  0% { opacity: 0; transform: perspective(700px) rotateX(-48deg) rotateY(48deg) scale(0.72); -webkit-mask-position: 100% 100%, 0 0; mask-position: 100% 100%, 0 0; }
   18% { opacity: 1; }
   100% { opacity: 1; transform: perspective(700px) rotateX(0deg) rotateY(0deg) scale(1); -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
 }
+
+/* ---------- solid 3D mark (5 Dec): the letters are a thick block of metal with a side wall, so the picture keeps a wider edge and the corner mark is a little larger ---------- */
+.dslogo { width: 68px; height: 68px; top: 4px; }
+html:has(.topbar.is-scrolled) .dslogo { top: -2px; }
+@media (max-width: 760px) { .dslogo { width: 58px; height: 58px; top: 9px; } html:has(.topbar.is-scrolled) .dslogo { top: 3px; } }
+.dslogo__live, .dslogo__3d img { -webkit-mask-image: radial-gradient(closest-side, #000 92%, transparent 100%); mask-image: radial-gradient(closest-side, #000 92%, transparent 100%); }

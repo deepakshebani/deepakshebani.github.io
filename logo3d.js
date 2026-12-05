@@ -23,6 +23,7 @@
     uniform float uFade;       /* 1 = shown; falls to 0 as the mark fades out before it arrives again */
     uniform float uReveal;     /* 0..1: the mark arrives from its top left corner; below 0 = fully shown */
     uniform float uPour;       /* extra band travel while it arrives, so the metal pours in */
+    uniform vec2 uTurn;        /* how far the block is turned while it arrives: its side walls swing round */
     uniform vec3 uTint;        /* the page accent: colours the glow and the rim light */
     float height(vec2 uv) { float raw = sqrt(max(0.0, 1.0 - texture2D(uEdge, uv).r)); return 1.0 - exp(-raw * 5.0); }
     /* one liquid-metal band: a wide white pool, a sharp fall to black, then a slow silver rise */
@@ -37,7 +38,7 @@
       return sin(p.x * 3.1 + t * 0.9 + sin(p.y * 2.3 - t * 0.6) * 1.4) * 0.5 + sin(p.y * 4.3 - t * 0.7 + sin(p.x * 2.9 + t * 0.5) * 1.2) * 0.35;
     }
     void main() {
-      vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
+      vec2 uv = (vec2(vUv.x, 1.0 - vUv.y) - vec2(0.47, 0.465)) * 1.2 + 0.5;   /* the mark sits a little smaller, up and left: room for its thickness */
       vec3 base = texture2D(uBase, uv).rgb;
       float h = height(uv);
       float hx = height(uv + vec2(uPx.x, 0.0)) - height(uv - vec2(uPx.x, 0.0));
@@ -62,12 +63,20 @@
       float lit = clamp((hx * 0.6 + hy * 0.7) * 5.0, -1.0, 1.0);
       metal *= 1.0 + 0.5 * lit;
       metal += vec3(0.32) * max(lit, 0.0) * max(lit, 0.0);
-      /* thickness: the letters are pushed back into a dark steel side wall, which shifts a little with the pointer */
-      vec2 o = vec2(0.020 - uTilt.x * 0.010, 0.028 + uTilt.y * 0.010);
-      float side = 0.0;
-      for (int i = 1; i <= 6; i++) side = max(side, smoothstep(0.02, 0.14, height(uv - o * float(i) / 6.0)));
+      /* thickness: the letters are a solid block. Its side wall runs back to the lower right, swings with the pointer and turns with the block */
+      vec2 o = vec2(0.070 - uTilt.x * 0.035 - uTurn.x, 0.095 + uTilt.y * 0.035 - uTurn.y);
+      float side = 0.0, dep = 0.0;
+      for (int i = 1; i <= 12; i++) {
+        float f = float(i) / 12.0, s = smoothstep(0.02, 0.14, height(uv - o * f));
+        dep = mix(dep, f, step(0.5, s) * step(dep, 0.0));   /* how far back this bit of wall is */
+        side = max(side, s);
+      }
+      dep = mix(1.0, dep, step(0.001, dep));
       side *= 1.0 - m;
-      vec3 wall = mix(vec3(0.025, 0.03, 0.04), vec3(0.24, 0.27, 0.32), band(t * rep + 0.3));
+      vec2 od = normalize(o + 0.0001);
+      float streak = band(dot(uv, vec2(-od.y, od.x)) * 2.6 + t * 0.35 + 0.3);   /* reflections run along the wall, like brushed steel seen from the side */
+      vec3 wall = mix(vec3(0.05, 0.06, 0.08), vec3(0.62, 0.68, 0.78), streak) * mix(0.95, 0.16, dep);
+      wall += vec3(0.5, 0.56, 0.62) * (1.0 - smoothstep(0.0, 0.2, dep)) * 0.5;   /* a bright lip where the wall meets the face */
       vec3 col = glow * (1.0 - side) + wall * side + metal * m;
       if (uGlint >= 0.0) { float gb = (uv.x + uv.y * 0.45 - mix(-0.35, 1.75, uGlint)) / 0.085; col += vec3(0.9, 0.95, 1.0) * exp(-gb * gb) * m * 0.6; }
       if (uReveal >= 0.0) {                                 /* a diagonal front runs from the top left corner, with a line of light on its edge */
@@ -108,7 +117,7 @@
     const U = (n) => gl.getUniformLocation(prog, n);
     gl.uniform1i(U("uBase"), 0); gl.uniform1i(U("uEdge"), 1);
     gl.uniform2f(U("uPx"), 2 / imgs[1].naturalWidth, 2 / imgs[1].naturalHeight);
-    const uFade = U("uFade"), uReveal = U("uReveal"), uPour = U("uPour");
+    const uFade = U("uFade"), uReveal = U("uReveal"), uPour = U("uPour"), uTurn = U("uTurn");
     const uTime = U("uTime"), uTilt = U("uTilt"), uTint = U("uTint"), uHover = U("uHover"), uGlint = U("uGlint");
     let hover = 0, hoverTo = 0, glintT0 = -1e9;
     logo.addEventListener("pointerenter", () => { hoverTo = 1; }); logo.addEventListener("pointerleave", () => { hoverTo = 0; });
@@ -139,12 +148,12 @@
       if (clock0 === null) clock0 = t;
       const ct = (t - clock0) / 1000;
       if (ct > 0.5) gain += (1 - gain) * 0.02;
-      gl.uniform1f(uTime, ct); gl.uniform2f(uTilt, sx * gain, sy * gain); gl.uniform3f(uTint, tint[0], tint[1], tint[2]);
+      gl.uniform1f(uTime, ct); gl.uniform2f(uTilt, (sx + 0.35 * Math.sin(ct * 0.7)) * gain, (sy + 0.3 * Math.cos(ct * 0.53)) * gain);   /* a slow sway keeps the block turning a little on its own */ gl.uniform3f(uTint, tint[0], tint[1], tint[2]);
       if (ct > 0.5) hover += (hoverTo - hover) * 0.06; gl.uniform1f(uHover, hover);
-      const pe = t - playT0; let fade = 1, rev = -1, pour = 0, tf = "";
+      const pe = t - playT0; let fade = 1, rev = -1, pour = 0, turn = 0, tf = "";
       if (pe < OUT) { const p = pe / OUT; fade = 1 - p; tf = "scale(" + (1 - 0.16 * p).toFixed(3) + ")"; }
-      else if (pe < OUT + IN) { const r = (pe - OUT) / IN, k = Math.pow(1 - r, 3); rev = 1 - k; pour = k * 0.5; tf = "perspective(220px) rotateX(" + (-34 * k).toFixed(2) + "deg) rotateY(" + (34 * k).toFixed(2) + "deg) scale(" + (1 - 0.16 * k).toFixed(3) + ")"; }
-      gl.uniform1f(uFade, fade); gl.uniform1f(uReveal, rev); gl.uniform1f(uPour, pour);
+      else if (pe < OUT + IN) { const r = (pe - OUT) / IN, k = Math.pow(1 - r, 3); rev = 1 - k; pour = k * 0.5; turn = k; tf = "perspective(240px) rotateX(" + (-48 * k).toFixed(2) + "deg) rotateY(" + (48 * k).toFixed(2) + "deg) scale(" + (1 - 0.26 * k).toFixed(3) + ")"; }
+      gl.uniform1f(uFade, fade); gl.uniform1f(uReveal, rev); gl.uniform1f(uPour, pour); gl.uniform2f(uTurn, 0.14 * turn, 0.17 * turn);
       if (cv.style.transform !== tf) cv.style.transform = tf;
       const g = (t - glintT0) / 750; gl.uniform1f(uGlint, g >= 0 && g <= 1 ? g : -1);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
