@@ -1184,11 +1184,11 @@ html.has-motion .dslogo.is-ready:not(.is-in) .dslogo__all { opacity: 1; }
 .plogo { bottom: 0; }
 .preloader__bar { transform: translateY(calc(min(26vw, 140px) + 26px)); }
 .dslogo { top: -1px; }
-html:has(.topbar.is-scrolled) .dslogo { top: -7px; }
-@media (max-width: 760px) { .dslogo { top: 3px; } html:has(.topbar.is-scrolled) .dslogo { top: -3px; } }
+html.is-scrolled .dslogo { top: -7px; }
+@media (max-width: 760px) { .dslogo { top: 3px; } html.is-scrolled .dslogo { top: -3px; } }
 .dslogo { top: 9px; }
-html:has(.topbar.is-scrolled) .dslogo { top: 3px; }
-@media (max-width: 760px) { .dslogo { top: 13px; } html:has(.topbar.is-scrolled) .dslogo { top: 7px; } }
+html.is-scrolled .dslogo { top: 3px; }
+@media (max-width: 760px) { .dslogo { top: 13px; } html.is-scrolled .dslogo { top: 7px; } }
 
 /* Writing motion v2: the pen follows each letter's centre line. D stem, D bowl, a short lift, then the S in one stroke. */
 .plogo__w, .dslogo__w { stroke-width: 50; }
@@ -1477,6 +1477,6 @@ html.intro-quick .plogo svg, html.no-motion .plogo svg { animation: none !import
 
 /* ---------- solid 3D mark (5 Dec): the letters are a thick block of metal with a side wall, so the picture keeps a wider edge and the corner mark is a little larger ---------- */
 .dslogo { width: 68px; height: 68px; top: 4px; }
-html:has(.topbar.is-scrolled) .dslogo { top: -2px; }
-@media (max-width: 760px) { .dslogo { width: 58px; height: 58px; top: 9px; } html:has(.topbar.is-scrolled) .dslogo { top: 3px; } }
+html.is-scrolled .dslogo { top: -2px; }
+@media (max-width: 760px) { .dslogo { width: 58px; height: 58px; top: 9px; } html.is-scrolled .dslogo { top: 3px; } }
 .dslogo__live, .dslogo__3d img { -webkit-mask-image: radial-gradient(closest-side, #000 92%, transparent 100%); mask-image: radial-gradient(closest-side, #000 92%, transparent 100%); }

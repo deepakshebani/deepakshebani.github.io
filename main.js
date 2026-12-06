@@ -325,15 +325,18 @@
     const clamp01 = (x) => Math.max(0, Math.min(1, x));
     const measure = () => {
       h.style.transform = ""; if (l2) l2.style.transform = "";
-      const sy = window.scrollY, hr = h.getBoundingClientRect(), tr = top.getBoundingClientRect();
+      const sy = window.scrollY, hr = h.getBoundingClientRect(), tr = top.getBoundingClientRect(); scrollNow = sy;
       const fs = parseFloat(getComputedStyle(h).fontSize), s = parseFloat(getComputedStyle(top).fontSize) / fs;
       const lineH = l2 ? l2.getBoundingClientRect().top - lines[0].getBoundingClientRect().top : hr.height;
       m = { s, D: Math.max(60, hr.top + sy - tr.top), dx: tr.left - hr.left, dy: (tr.height - lineH * s) / 2,
         l2x: w1 ? w1.getBoundingClientRect().width + fs * 0.22 : 0, l2y: -lineH, heroH: document.querySelector(".hero").offsetHeight };
       last = -1;
     };
+    /* the scroll position is kept from scroll events: reading it on every frame forced the browser to restyle the page mid-frame while the name was being written */
+    let scrollNow = window.scrollY;
+    window.addEventListener("scroll", () => { scrollNow = window.scrollY; }, { passive: true });
     const update = () => {
-      const sy = window.scrollY; if (sy === last || !m) return; last = sy;
+      const sy = scrollNow; if (sy === last || !m) return; last = sy;
       const p = clamp01(sy / m.D), e = p * p * (3 - 2 * p), swap = clamp01((p - 0.9) / 0.1);
       h.style.transform = `translate3d(${m.dx * e}px, ${m.dy * e}px, 0) scale(${1 + (m.s - 1) * e})`;
       const ex = clamp01(e / 0.5), ey = clamp01((e - 0.5) / 0.5);
@@ -534,7 +537,7 @@
     }
     new IntersectionObserver((e) => { on = e[0].isIntersecting; }, { threshold: 0.3 }).observe(root);
     loop();
-    setTimeout(() => SETS.slice(1).forEach((set) => set.slice(2).forEach((n) => { const im = new Image(); im.src = "assets/ads/" + n + ".jpg"; })), 2500);
+    afterIntro(() => SETS.slice(1).forEach((set) => set.slice(2).forEach((n) => { const im = new Image(); im.src = "assets/ads/" + n + ".jpg"; })), 2500);
     ads.forEach((a, i) => a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); while (pos[i] !== "c") turn(); }));
     if (!coarse) {
       const box = root.querySelector("[data-adgen-ads]");
@@ -733,8 +736,14 @@
         await new Promise((r) => setTimeout(r, 60));
       }
     };
-    const start = () => setTimeout(go, 2500);
+    const start = () => afterIntro(go, 2500);
     if (document.readyState === "complete") start(); else window.addEventListener("load", start, { once: true });
+  }
+  /* Background fetching and decoding wait until the intro has landed and the name is written: doing it during the name made the writing stutter. */
+  function afterIntro(fn, extra) {
+    const t0 = performance.now();
+    const check = () => { if (html.classList.contains("loaded") || html.classList.contains("no-motion") || performance.now() - t0 > 12000) setTimeout(fn, extra || 0); else setTimeout(check, 250); };
+    check();
   }
   function initHeroFilm() {
     const film = document.querySelector("[data-hero-film]");
@@ -755,8 +764,17 @@
     const track = document.querySelector("[data-marquee]");
     if (!track) return;
     track.innerHTML += track.innerHTML;
-    const half = () => track.scrollWidth / 2;
-    const tween = gsap.to(track, { x: () => -half(), duration: 28, ease: "none", repeat: -1, modifiers: { x: (x) => (parseFloat(x) % half()) + "px" } });
+    /* the width is measured once and kept: reading it on every frame forced a full page layout each time, which made the hero name lag while it was written */
+    let w = 0;
+    const size = () => { w = track.scrollWidth / 2; };
+    const half = () => w || 1;
+    size();
+    const tween = gsap.to(track, { x: () => -half(), duration: 28, ease: "none", repeat: -1, paused: true, modifiers: { x: (x) => (parseFloat(x) % half()) + "px" } });
+    let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { size(); tween.invalidate(); }, 200); });
+    window.addEventListener("load", size);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { size(); tween.invalidate(); });
+    /* it only runs while it is on screen */
+    new IntersectionObserver((e) => { if (e[0].isIntersecting) tween.play(); else tween.pause(); }, { rootMargin: "200px 0px" }).observe(track);
     ScrollTrigger.create({ onUpdate: (self) => { const v = Math.min(Math.abs(self.getVelocity()) / 600, 4); gsap.to(tween, { timeScale: 1 + v, duration: 0.4, overwrite: true }); gsap.to(tween, { timeScale: 1, duration: 1.4, delay: 0.4, overwrite: false }); } });
   }
 
@@ -764,7 +782,8 @@
   function initTopbar() {
     const bar = document.querySelector(".topbar");
     if (!bar) return;
-    ScrollTrigger.create({ start: 80, onEnter: () => bar.classList.add("is-scrolled"), onLeaveBack: () => bar.classList.remove("is-scrolled") });
+    /* the page root carries the same flag for the corner logo: a ":has()" rule on the root made the browser restyle the whole page whenever any element was added or removed */
+    ScrollTrigger.create({ start: 80, onEnter: () => { bar.classList.add("is-scrolled"); html.classList.add("is-scrolled"); }, onLeaveBack: () => { bar.classList.remove("is-scrolled"); html.classList.remove("is-scrolled"); } });
   }
 
   /* ---------- scroll progress ---------- */
@@ -807,7 +826,8 @@
     all.forEach((l) => { l.dataset.ch = l.textContent; });
     /* outline first (the ::before ghost), then liquid light fills each glyph from the bottom (see .is-writing in styles.css) */
     tl.add(() => { measure(); h.classList.add("is-writing"); }, 0);
-    gsap.set(all, { "--f": "-8%", "--ol": 0, transformPerspective: 700, transformOrigin: "50% 100%" });
+    all.forEach((l) => { l.style.setProperty("--f", "-8%"); l.style.setProperty("--ol", "0"); });
+    gsap.set(all, { transformPerspective: 700, transformOrigin: "50% 100%" });
     /* Measure every letter and word ONCE, and build all the sparks up front.
        (Measuring and adding elements letter by letter forced 13 full-page layouts and made the name lag.) */
     let geo = null;
@@ -818,7 +838,7 @@
       all.forEach((l) => geo.letters.set(l, l.getBoundingClientRect()));
       words.forEach((w) => geo.words.set(w, w.getBoundingClientRect()));
       const frag = document.createDocumentFragment();
-      all.forEach((l) => { const list = []; for (let i = 0; i < 7; i++) { const sp = document.createElement("i"); sp.className = "hero__spark"; sp.style.opacity = "0"; frag.appendChild(sp); list.push(sp); } geo.sparks.set(l, list); });
+      all.forEach((l) => { const list = []; for (let i = 0; i < 4; i++) { const sp = document.createElement("i"); sp.className = "hero__spark";   /* 4 a letter: each spark is its own moving layer, and 7 a letter was heavy on slow graphics cards */ sp.style.opacity = "0"; frag.appendChild(sp); list.push(sp); } geo.sparks.set(l, list); });
       h.appendChild(frag);
       return geo;
     };
@@ -846,17 +866,21 @@
       letters.forEach((l, i) => tl.add(() => sparks(l), at + 0.06 + i * STEP));
       /* 1. the glowing outline flips up into place */
       tl.fromTo(letters,
-        { opacity: 0, yPercent: 18, rotateX: -80, "--ol": 1 },   /* no blur: a blur on each big letter made the end of the name lag */
-        { opacity: 1, yPercent: 0, rotateX: 0, duration: 0.55, ease: "back.out(1.6)", stagger: STEP }, at + 0.02);
+        { opacity: 0, yPercent: 18, rotateX: -80 },   /* no blur: a blur on each big letter made the end of the name lag */
+        { opacity: 1, yPercent: 0, rotateX: 0, duration: 0.55, ease: "back.out(1.6)", stagger: STEP, onStart: function () { this.targets().forEach((l) => l.style.setProperty("--ol", "1")); } }, at + 0.02);
       /* 2. light pours in from the bottom */
-      tl.to(letters, { "--f": "115%", duration: 0.6, ease: "power2.inOut", stagger: STEP }, at + 0.24);
-      /* 3. the outline melts away */
-      tl.to(letters, { "--ol": 0, duration: 0.6, ease: "power1.out", stagger: STEP }, at + 0.75);
+      /* (the two custom properties are written straight to each letter from a plain number: letting GSAP tween them made it read the computed style of every letter mid-name, a forced restyle each time) */
+      letters.forEach((l, i) => {
+        const f = { v: -8 }, o = { v: 1 };
+        tl.to(f, { v: 115, duration: 0.6, ease: "power2.inOut", onUpdate: () => l.style.setProperty("--f", f.v.toFixed(1) + "%") }, at + 0.24 + i * STEP);
+        /* 3. the outline melts away */
+        tl.to(o, { v: 0, duration: 0.6, ease: "power1.out", onUpdate: () => l.style.setProperty("--ol", o.v.toFixed(3)) }, at + 0.75 + i * STEP);
+      });
       at += run + GAP;
     });
     /* finished: the filled letters already look like plain text, so the swap back is invisible.
        (The old glow wave repainted every letter for a second and made the ending lag.) */
-    tl.add(() => { h.classList.remove("is-writing"); gsap.set(all, { clearProps: "transform,--f,--ol" }); pen.remove(); }, at + 0.75);
+    tl.add(() => { h.classList.remove("is-writing"); gsap.set(all, { clearProps: "transform" }); all.forEach((l) => { l.style.removeProperty("--f"); l.style.removeProperty("--ol"); }); pen.remove(); }, at + 0.75);
     return tl;
   }
 
