@@ -1480,3 +1480,14 @@ html.intro-quick .plogo svg, html.no-motion .plogo svg { animation: none !import
 html.is-scrolled .dslogo { top: -2px; }
 @media (max-width: 760px) { .dslogo { width: 58px; height: 58px; top: 9px; } html.is-scrolled .dslogo { top: 3px; } }
 .dslogo__live, .dslogo__3d img { -webkit-mask-image: radial-gradient(closest-side, #000 92%, transparent 100%); mask-image: radial-gradient(closest-side, #000 92%, transparent 100%); }
+
+/* Signature intro v6 (6 Dec): the same scene played quicker. The logo is whole at 1.2 s (was 1.75 s) and the page is ready at about 3 s (was 4 s). */
+.plogo::before { animation: plogo-glow 0.8s 0.1s ease-out both; }
+.plogo__donly { animation: ds-dout 1.12s 0.1s linear both; }
+.plogo__all { animation: ds-all3 1.12s 0.1s linear both; }
+.plogo__w--1, .plogo__pen--1 { animation-duration: 0.2s; animation-delay: 0.15s; }
+.plogo__w--2, .plogo__pen--2 { animation-duration: 0.34s; animation-delay: 0.36s; }
+.plogo__w--3, .plogo__pen--3 { animation-duration: 0.42s; animation-delay: 0.76s; }
+.plogo__flash { animation: plogo-cross 0.35s 0.89s ease-out both; }
+.plogo::after { animation: ds-shine 0.5s 1.2s cubic-bezier(0.45, 0, 0.2, 1) both; }
+.preloader__smoke { animation-duration: 2s; }
