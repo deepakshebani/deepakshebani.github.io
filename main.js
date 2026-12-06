@@ -130,17 +130,17 @@
     gsap.set(below, { opacity: 0.01 });
     html.classList.remove("intro");   /* inline styles hold the dark now; the CSS guard was only for the first paint */
     const tl = gsap.timeline({ paused: true, onComplete: finish });
-    tl.add(() => { endTurn(); fly(); }, 2.25 - Q)
+    tl.add(() => { endTurn(); fly(); }, 2.05 - Q)
       /* the smoke eases down to its resting strength as the page arrives; the globe's dots gather out of it */
-      .add(() => { html.classList.remove("intro-film"); if (window.Globe && window.Globe.assemble) window.Globe.assemble(2.6); }, 2.3 - Q)
-      .to(".hero__glow", { autoAlpha: 1, duration: 1.6, ease: "sine.inOut" }, 2.4 - Q)
-      .to(".hero__globe-fallback", { autoAlpha: 1, duration: 1.6, ease: "sine.inOut" }, 2.4 - Q)
-      .to(emerge.filter((e) => e.closest(".topbar")), { autoAlpha: (i, e) => (e.classList.contains("topbar__menu") ? 1 : 0.78),   /* land on the links' resting 78 %, so nothing pops when the inline style is cleared */ y: 0, duration: 1.0, ease: "sine.out", stagger: 0.07 }, 2.6 - Q)
-      .to(".hero__content", { autoAlpha: 1, y: 0, duration: 0.9, ease: "sine.out" }, 2.7 - Q)
-      .add(writeName(), 2.95 - Q)   /* the name writes itself as the dark lifts */
-      .to(below, { opacity: 1, duration: 1.0, ease: "sine.out" }, 3.0 - Q)
-      .add(finish, 4.15 - Q)   /* after the last fade has fully landed */
-      .add(() => { startRoll(); }, 4.95 - Q);   /* after the last letter of the name has landed */
+      .add(() => { html.classList.remove("intro-film"); if (window.Globe && window.Globe.assemble) window.Globe.assemble(2.6); }, 2.1 - Q)
+      .to(".hero__glow", { autoAlpha: 1, duration: 1.6, ease: "sine.inOut" }, 2.2 - Q)
+      .to(".hero__globe-fallback", { autoAlpha: 1, duration: 1.6, ease: "sine.inOut" }, 2.2 - Q)
+      .to(emerge.filter((e) => e.closest(".topbar")), { autoAlpha: (i, e) => (e.classList.contains("topbar__menu") ? 1 : 0.78),   /* land on the links' resting 78 %, so nothing pops when the inline style is cleared */ y: 0, duration: 1.0, ease: "sine.out", stagger: 0.07 }, 2.4 - Q)
+      .to(".hero__content", { autoAlpha: 1, y: 0, duration: 0.9, ease: "sine.out" }, 2.5 - Q)
+      .add(writeName(), 2.75 - Q)   /* the name writes itself as the dark lifts */
+      .to(below, { opacity: 1, duration: 1.0, ease: "sine.out" }, 2.8 - Q)
+      .add(finish, 3.95 - Q)   /* after the last fade has fully landed */
+      .add(() => { startRoll(); }, 4.75 - Q);   /* after the last letter of the name has landed */
 
     /* Start the scene only once the browser has finished its start-up work (scripts, first paint, globe set-up),
        so the writing never stutters. The smoke is already playing while we wait. One start signal: the CSS writing and this timeline begin together. */
