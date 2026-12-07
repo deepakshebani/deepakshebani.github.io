@@ -81,84 +81,19 @@
 
   /* ---------- preloader + hero ---------- */
   function preloader() {
-    const heroLetters = Array.from(document.querySelectorAll(".hero__word")).flatMap(splitLetters);
-    const heroWords = heroLetters;
-    const rollWords = document.querySelectorAll("[data-roll] span");
-    gsap.set(heroWords, { opacity: 0 });
-    gsap.set(rollWords, { yPercent: 110 });
-    if (lenis) lenis.stop();
-
-    /* The big DS is written by CSS from the first paint; here it flies to its corner spot and hands over to the small logo. */
+    /* No opening scene (7 Dec): the page is simply there. The corner logo shows at once, the hero is already in place. */
     const plogo = document.querySelector("[data-plogo]"), corner = document.querySelector("[data-dslogo]");
-    const handoff = () => { if (corner) corner.classList.add("is-ready"); if (plogo && plogo.isConnected) plogo.remove(); };
-    const fly = () => {
-      if (!plogo || !corner) return handoff();
-      const a = plogo.getBoundingClientRect(), b = corner.getBoundingClientRect();
-      plogo.classList.add("is-flying");
-      /* a straight, confident glide: x and y on slightly different curves give a soft arc */
-      const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-      gsap.timeline({ onComplete: handoff })
-        .to(plogo, { x: dx, duration: 0.8, ease: "power3.inOut" }, 0)
-        .to(plogo, { y: dy, scale: b.width / a.width, duration: 0.8, ease: "power2.inOut" }, 0);
-    };
-    /* First visit in a session gets the full signature scene; later loads in the same session skip the writing to stay quick. */
-    let seen = false;
-    try { seen = sessionStorage.getItem("dsIntro") === "1"; sessionStorage.setItem("dsIntro", "1"); } catch (e) {}
-    const TURN = 0;   /* the 3D turn clip is retired: the signature intro is about 3 s */
-    /* Q = how much of the writing scene to skip: a repeat visit in the same session shows the finished logo and goes straight to the gleam and glide */
-    const Q = seen ? 0.85 : 0;
-    if (seen) html.classList.add("intro-quick"); else html.classList.remove("intro-quick");
-    const endTurn = () => {};
-    /* the page counts as loaded the moment the loading screen has left, not when the last hero letter settles */
-    let finished = false;
-    const finish = () => { if (finished) return; finished = true; html.classList.remove("intro", "intro-film"); html.classList.add("loaded"); gsap.set([...emerge, ...below], { clearProps: "opacity,visibility,transition" }); gsap.set(emerge.filter((e) => e.closest(".topbar") || e.classList.contains("hero__content")), { clearProps: "transform" }); if (lenis) lenis.start(); setTimeout(handoff, 900);
-      /* re-measuring the whole page is heavy: wait until the name has finished and the browser is idle */
-      setTimeout(() => (window.requestIdleCallback || setTimeout)(() => ScrollTrigger.refresh(), { timeout: 1500 }), 2200); };
-    /* One scene, one smoke: the hero's own smoke plays from the first frame and never changes.
-       The logo is written over it, then everything else rises out of the dark around it. */
-    const emerge = [
-      ...document.querySelectorAll(".topbar__nav a, .topbar__cta, .topbar__menu"),
-      ...document.querySelectorAll(".hero__glow, .hero__globe-fallback, .hero__content"),
-    ];
-    /* only what is on screen at the start fades in; the rest of the page is untouched (fading the whole long page is heavy work) */
-    const below = Array.from(document.querySelectorAll("main > :not(.hero)")).filter((e) => e.getBoundingClientRect().top < window.innerHeight);
-    /* opacity and a small lift only: blur on big layers made the graphics card stall on slower machines */
-    /* 1 % instead of 0 / hidden: the browser draws each layer once now, while only smoke is showing,
-       so its first draw never costs a frame when it fades in (the hero glow alone cost 0.25 s) */
-    gsap.set(emerge, { opacity: 0.01, transition: "none" });
-    gsap.set(emerge.filter((e) => e.closest(".topbar") || e.classList.contains("hero__content")), { y: 14 });   /* the glow keeps its own CSS centring transform */   /* the top-bar links have a CSS opacity transition that would fight the fade */
-    gsap.set(below, { opacity: 0.01 });
-    html.classList.remove("intro");   /* inline styles hold the dark now; the CSS guard was only for the first paint */
-    const tl = gsap.timeline({ paused: true, onComplete: finish });
-    tl.add(() => { endTurn(); fly(); }, 1.45 - Q)
-      /* the smoke eases down to its resting strength as the page arrives; the globe's dots gather out of it */
-      .add(() => { html.classList.remove("intro-film"); if (window.Globe && window.Globe.assemble) window.Globe.assemble(2.6); }, 1.5 - Q)
-      .to(".hero__glow", { autoAlpha: 1, duration: 1.4, ease: "sine.inOut" }, 1.6 - Q)
-      .to(".hero__globe-fallback", { autoAlpha: 1, duration: 1.4, ease: "sine.inOut" }, 1.6 - Q)
-      .to(emerge.filter((e) => e.closest(".topbar")), { autoAlpha: (i, e) => (e.classList.contains("topbar__menu") ? 1 : 0.78),   /* land on the links' resting 78 %, so nothing pops when the inline style is cleared */ y: 0, duration: 0.8, ease: "sine.out", stagger: 0.07 }, 1.75 - Q)
-      .to(".hero__content", { autoAlpha: 1, y: 0, duration: 0.9, ease: "sine.out" }, 1.85 - Q)
-      .add(writeName(), 2.05 - Q)   /* the name writes itself as the dark lifts */
-      .to(below, { opacity: 1, duration: 0.8, ease: "sine.out" }, 2.1 - Q)
-      .add(finish, 3.05 - Q)   /* after the last fade has fully landed */
-      .add(() => { startRoll(); }, 4.05 - Q);   /* after the last letter of the name has landed */
-
-    /* Start the scene only once the browser has finished its start-up work (scripts, first paint, globe set-up),
-       so the writing never stutters. The smoke is already playing while we wait. One start signal: the CSS writing and this timeline begin together. */
-    const go = () => { if (html.classList.contains("intro-go")) return; html.classList.add("intro-go"); tl.play(0); };
-    let smooth = 0, prev = 0; const waitT0 = performance.now();
-    const watch = (t) => {
-      if (prev) smooth = t - prev < 24 ? smooth + 1 : 0;
-      prev = t;
-      if (smooth >= 5 || t - waitT0 > 900) go(); else requestAnimationFrame(watch);
-    };
-    requestAnimationFrame(watch);
-    /* fast wake-up: a scroll, tap or key during the intro plays the rest at triple speed, so the site is usable at once */
-    const hurry = () => { if (finished) return; go(); tl.timeScale(3); };
-    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) => window.addEventListener(ev, hurry, { once: true, passive: true }));
-    /* Hard stop: whatever happens, the page is visible soon after */
-    setTimeout(() => { if (!html.classList.contains("loaded")) { tl.progress(1); handoff(); } }, 8500 + TURN * 1000);
+    if (plogo) plogo.remove();
+    if (corner) corner.classList.add("is-ready");
+    gsap.set(document.querySelectorAll("[data-roll] span"), { yPercent: 110 });
+    html.classList.remove("intro", "intro-film", "intro-quick");
+    html.classList.add("loaded");
+    startRoll();
+    /* fonts and pictures can still shift the page a little: measure the scroll positions again once it has settled */
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => ScrollTrigger.refresh(), { timeout: 1500 }), 1200);
   }
 
+  /* ---------- hero roll ---------- */
   function startRoll() {
     const words = Array.from(document.querySelectorAll("[data-roll] span"));
     const wrap = document.querySelector(".hero__roll-word");

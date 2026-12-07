@@ -20,8 +20,6 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="preload" as="image" href="assets/logo-ds-liquid.jpg">
 <link rel="preload" as="image" href="assets/logo-d-liquid.jpg">
-<script>try{if(sessionStorage.getItem("dsIntro")==="1")document.documentElement.classList.add("intro-quick")}catch(e){}</script>
-<script>(function(){var d=document.documentElement;if(/motion=off/.test(location.search)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("intro","intro-film");setTimeout(function(){d.classList.remove("intro","intro-film")},9000)})()</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -32,18 +30,6 @@
 
 <div class="progress" data-progress aria-hidden="true"></div>
 <a class="skip" href="#pillars">Skip to the work</a>
-<div class="plogo" data-plogo aria-hidden="true">
-  <i class="plogo__ring"></i><i class="plogo__ring plogo__ring--2"></i><i class="plogo__flash"></i><i class="plogo__flare"></i><b class="plogo__spark" style="--a:-2deg;--d:188px;--s:0.96;--t:0.01s"></b><b class="plogo__spark" style="--a:22deg;--d:287px;--s:0.68;--t:0.07s"></b><b class="plogo__spark" style="--a:39deg;--d:279px;--s:0.79;--t:0.01s"></b><b class="plogo__spark" style="--a:48deg;--d:167px;--s:0.82;--t:0.07s"></b><b class="plogo__spark" style="--a:58deg;--d:294px;--s:0.71;--t:0.03s"></b><b class="plogo__spark" style="--a:84deg;--d:299px;--s:1.45;--t:0.07s"></b><b class="plogo__spark" style="--a:97deg;--d:162px;--s:1.48;--t:0.01s"></b><b class="plogo__spark" style="--a:120deg;--d:184px;--s:0.86;--t:0.02s"></b><b class="plogo__spark" style="--a:124deg;--d:296px;--s:0.88;--t:0.10s"></b><b class="plogo__spark" style="--a:142deg;--d:176px;--s:1.12;--t:0.08s"></b><b class="plogo__spark" style="--a:161deg;--d:174px;--s:1.09;--t:0.01s"></b><b class="plogo__spark" style="--a:173deg;--d:308px;--s:0.79;--t:0.08s"></b><b class="plogo__spark" style="--a:195deg;--d:230px;--s:1.02;--t:0.11s"></b><b class="plogo__spark" style="--a:210deg;--d:226px;--s:0.82;--t:0.02s"></b><b class="plogo__spark" style="--a:234deg;--d:212px;--s:0.67;--t:0.04s"></b><b class="plogo__spark" style="--a:245deg;--d:237px;--s:1.26;--t:0.03s"></b><b class="plogo__spark" style="--a:255deg;--d:180px;--s:1.06;--t:0.02s"></b><b class="plogo__spark" style="--a:276deg;--d:188px;--s:1.44;--t:0.05s"></b><b class="plogo__spark" style="--a:297deg;--d:169px;--s:1.29;--t:0.07s"></b><b class="plogo__spark" style="--a:317deg;--d:230px;--s:0.91;--t:0.04s"></b><b class="plogo__spark" style="--a:327deg;--d:298px;--s:1.32;--t:0.01s"></b><b class="plogo__spark" style="--a:337deg;--d:219px;--s:1.03;--t:0.08s"></b>
-  <svg viewBox="0 0 320 320" aria-hidden="true">
-      <defs>
-        <mask id="pl-d" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320"><path class="plogo__w plogo__w--1" pathLength="1" d="M66 26 V236"/><path class="plogo__w plogo__w--2" pathLength="1" d="M34 34 H150 C246 34 246 232 150 232 H30"/></mask>
-        <mask id="pl-s" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320"><rect class="plogo__all" width="320" height="320" fill="#fff"/><path class="plogo__w plogo__w--3" pathLength="1" d="M272 122 C276 96 262 66 208 62 C150 60 128 118 176 148 C210 168 268 180 272 222 C274 262 240 286 200 284 C160 282 128 268 114 246"/></mask>
-      </defs>
-      <image class="plogo__donly" href="assets/logo-d-liquid.jpg" width="320" height="320" mask="url(#pl-d)"/>
-      <image href="assets/logo-ds-liquid.jpg" width="320" height="320" mask="url(#pl-s)"/>
-      <path class="plogo__pen plogo__pen--1" pathLength="1" d="M66 26 V236"/><path class="plogo__pen plogo__pen--2" pathLength="1" d="M34 34 H150 C246 34 246 232 150 232 H30"/><path class="plogo__pen plogo__pen--3" pathLength="1" d="M272 122 C276 96 262 66 208 62 C150 60 128 118 176 148 C210 168 268 180 272 222 C274 262 240 286 200 284 C160 282 128 268 114 246"/>
-    </svg>
-</div>
 <a class="dslogo" href="#top" aria-label="Deepak Shebani, back to top" data-dslogo>
   <span class="dslogo__3d">
     <svg viewBox="0 0 320 320" aria-hidden="true">
@@ -92,7 +78,6 @@
   <!-- HERO -->
   <section class="hero" data-mouse-parallax>
     <div class="hero__film" data-hero-film aria-hidden="true"><video muted loop playsinline preload="none" data-src="assets/video/hero-smoke.mp4" width="960" height="540"></video></div>
-    <script>(function(){if(!document.documentElement.classList.contains("intro"))return;var f=document.querySelector("[data-hero-film]"),v=f.querySelector("video");v.src=v.dataset.src;v.addEventListener("playing",function(){f.classList.add("is-on")},{once:true});v.play().catch(function(){})})()</script>
     <canvas class="hero__globe" id="globe" width="1200" height="1200" aria-hidden="true"></canvas>
     <div class="hero__glow" data-mouse-depth="0.02" aria-hidden="true"></div>
 
